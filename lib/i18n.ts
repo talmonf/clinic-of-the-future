@@ -1,8 +1,8 @@
 export const he = {
   meta: {
-    title: "המרכז הרב־תחומי לבריאות הנפש",
+    title: "מנטריה",
     description:
-      "מיזם בהקמה למרכז רב־מקצועי לבריאות הנפש. האתר מציג כיוון, לא מרפאה פתוחה.",
+      "מנטריה — מרכז רב־תחומי לבריאות הנפש. האתר מציג את המותג והכיוון; המרכז עדיין אינו פתוח לטיפול.",
   },
   nav: {
     login: "כניסה",
@@ -29,6 +29,24 @@ export const he = {
     empty: "לא נמצא טקסט בתמונה.",
   },
   public: {
+    brand: "מנטריה",
+    wordmark: "MENTARIA",
+    descriptor: "מרכז רב־תחומי לבריאות הנפש",
+    descriptorEn: "Multidisciplinary Mental Health Center",
+    tagline: "בריאות נפשית. חיים מלאים יותר.",
+    brandLine: "HEAL · THRIVE · GROW",
+    values: "מקצועי · אישי · משולב",
+    positioning:
+      "מרכז מקצועי, מתקדם ואנושי לבריאות הנפש, המשלב מומחיות רב־תחומית, מצוינות קלינית ומענה אישי ודיסקרטי.",
+    servicesTitle: "תחומי הפעילות",
+    services: [
+      { id: "psychology", label: "פסיכולוגיה ופסיכותרפיה" },
+      { id: "psychiatry", label: "פסיכיאטריה" },
+      { id: "organizations", label: "שירותים לארגונים" },
+      { id: "training", label: "הכשרה ופיתוח מקצועי" },
+      { id: "assessment", label: "אבחון וטיפול מותאם אישית" },
+    ],
+    notOpen: "המרכז עדיין בהקמה. אין כאן קביעת תור, ואין לשלוח מידע רפואי.",
     eyebrow: "מיזם בהקמה",
     lead: "אנחנו מקימים מרכז רב־מקצועי לבריאות הנפש. המודל, השירותים והמקום עדיין מגובשים בין המייסדים. העמוד הזה מציג את כיוון המיזם — לא מרפאה פתוחה.",
     buildingTitle: "מה מבקשים לבנות",
@@ -255,9 +273,9 @@ export const he = {
 
 export const en: typeof he = {
   meta: {
-    title: "The Multidisciplinary Mental Health Center",
+    title: "Mentaria",
     description:
-      "A center in planning. This site states the direction. It is not an open clinic.",
+      "Mentaria is a multidisciplinary mental health center. This site presents the brand and direction. The center is not yet open for care.",
   },
   nav: {
     login: "Log in",
@@ -284,6 +302,24 @@ export const en: typeof he = {
     empty: "No text was found in the image.",
   },
   public: {
+    brand: "Mentaria",
+    wordmark: "MENTARIA",
+    descriptor: "Multidisciplinary Mental Health Center",
+    descriptorEn: "מרכז רב־תחומי לבריאות הנפש",
+    tagline: "Mental health. A fuller life.",
+    brandLine: "HEAL · THRIVE · GROW",
+    values: "Professional · Personal · Integrated",
+    positioning:
+      "A professional, advanced, and human mental health center, combining multidisciplinary expertise, clinical excellence, and personal, discreet care.",
+    servicesTitle: "Areas of care",
+    services: [
+      { id: "psychology", label: "Psychology & Psychotherapy" },
+      { id: "psychiatry", label: "Psychiatry" },
+      { id: "organizations", label: "Organizational Services" },
+      { id: "training", label: "Training & Professional Development" },
+      { id: "assessment", label: "Personalized assessment and care" },
+    ],
+    notOpen: "The center is still being established. There is no booking here, and medical information should not be sent.",
     eyebrow: "In planning",
     lead: "We are setting up a multidisciplinary mental health center. The model, services, and place are still being defined by the founders. This page states the direction. It is not an open clinic.",
     buildingTitle: "What we are building",

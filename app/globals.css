@@ -10,6 +10,10 @@
   --olive-2: #3c5a49;
   --clay: #8a4632;
   --card: #fbf7f0;
+  --cream: #f6f3ee;
+  --teal: #1a6574;
+  --teal-deep: #143e4e;
+  --teal-soft: #d7ecee;
 }
 
 @theme inline {
@@ -22,6 +26,10 @@
   --color-olive-2: var(--olive-2);
   --color-clay: var(--clay);
   --color-card: var(--card);
+  --color-cream: var(--cream);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-soft: var(--teal-soft);
   --font-sans: var(--font-heebo), sans-serif;
   --font-serif: var(--font-frank), serif;
 }
@@ -38,4 +46,22 @@ body {
 
 textarea {
   min-height: 7rem;
+}
+
+/* Public home page only. Admin and login keep the paper and olive tokens above. */
+.mentaria {
+  --paper: #f6f3ee;
+  --paper-2: #e4f0f1;
+  --ink: #143e4e;
+  --muted: #3e6572;
+  --line: #d3e3e6;
+  --olive: #1a6574;
+  --olive-2: #124e5c;
+  --card: #fbfaf7;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.mentaria ::selection {
+  background: #d3ebe8;
 }
