@@ -11,6 +11,7 @@ import { requireUser } from "@/lib/session";
 
 const columns: { key: ContactSort; label: string }[] = [
   { key: "name", label: t.public.name },
+  { key: "connection", label: t.admin.clinicConnection },
   { key: "organization", label: t.admin.organization },
   { key: "category", label: t.admin.contactCategory },
   { key: "status", label: t.admin.status },
@@ -43,6 +44,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Sea
       contactStatus: contacts.contactStatus,
       source: contacts.source,
       message: contacts.message,
+      clinicConnection: contacts.clinicConnection,
       createdAt: contacts.createdAt,
       updatedAt: contacts.updatedAt,
     })
@@ -82,7 +84,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Sea
       <Flash {...flash} />
       <ContactFilters query={query} />
       <div className="overflow-x-auto rounded-lg border border-line bg-card">
-        <table className="w-full min-w-[52rem] border-collapse text-sm">
+        <table className="w-full min-w-[64rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-muted">
               {columns.map((column) => {
@@ -108,6 +110,11 @@ export default async function ContactsPage({ searchParams }: { searchParams: Sea
                   <td>
                     <Link href={href} className="block px-4 py-3 group-hover:bg-paper">
                       {row.name}
+                    </Link>
+                  </td>
+                  <td>
+                    <Link href={href} className="block max-w-xs px-4 py-3 whitespace-normal break-words group-hover:bg-paper">
+                      {row.clinicConnection || "—"}
                     </Link>
                   </td>
                   <td>

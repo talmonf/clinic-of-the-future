@@ -147,6 +147,7 @@ export const contacts = pgTable(
     mutualValue: text("mutual_value").notNull().default(""),
     nextAction: text("next_action").notNull().default(""),
     message: text("message").notNull().default(""),
+    clinicConnection: text("clinic_connection").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

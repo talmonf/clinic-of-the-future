@@ -119,6 +119,7 @@ function blankContact(): ContactFormValues {
     mutualValue: "",
     nextAction: "",
     message: "",
+    clinicConnection: "",
     channels: [],
   };
 }

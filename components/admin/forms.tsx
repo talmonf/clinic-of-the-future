@@ -353,6 +353,9 @@ export function ContactForm({ row }: { row?: ContactFormValues }) {
         <Field label={t.public.name}>
           <input name="name" required defaultValue={row?.name ?? ""} className={inputClass} />
         </Field>
+        <Field label={t.admin.clinicConnection}>
+          <textarea name="clinicConnection" defaultValue={row?.clinicConnection ?? ""} className={inputClass} />
+        </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t.admin.givenNameHe}>
             <input name="givenNameHe" defaultValue={row?.givenNameHe ?? ""} className={inputClass} />

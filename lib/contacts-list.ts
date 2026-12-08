@@ -3,7 +3,7 @@ import { one } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { isContactCategory, isContactStatus } from "@/lib/options";
 
-export const contactSorts = ["created", "updated", "name", "organization", "category", "status", "source"] as const;
+export const contactSorts = ["created", "updated", "name", "connection", "organization", "category", "status", "source"] as const;
 export type ContactSort = (typeof contactSorts)[number];
 export type ContactSortDir = "asc" | "desc";
 
@@ -16,6 +16,7 @@ export type ContactListRow = {
   contactStatus: string;
   source: string;
   message: string;
+  clinicConnection?: string;
   givenNameHe?: string;
   familyNameHe?: string;
   givenNameEn?: string;
@@ -46,6 +47,7 @@ function label(kind: "category" | "status" | "source", value: string) {
 
 function sortText(row: ContactListRow, sort: Exclude<ContactSort, "created" | "updated">) {
   if (sort === "name") return row.name;
+  if (sort === "connection") return row.clinicConnection ?? "";
   if (sort === "organization") return row.organization;
   if (sort === "category") return label("category", row.category);
   if (sort === "status") return label("status", row.contactStatus);
@@ -85,6 +87,7 @@ export function applyContactList<T extends ContactListRow>(rows: T[], query: Con
       row.givenNameEn ?? "",
       row.familyNameEn ?? "",
       row.organization,
+      row.clinicConnection ?? "",
       row.email ?? "",
       row.message,
       row.searchExtra ?? "",

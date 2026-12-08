@@ -86,6 +86,7 @@ export async function saveContact(formData: FormData) {
     mutualValue: textValue(formData, "mutualValue"),
     nextAction: textValue(formData, "nextAction"),
     message: textValue(formData, "message"),
+    clinicConnection: textValue(formData, "clinicConnection"),
     updatedAt: new Date(),
   };
   try {

@@ -37,6 +37,7 @@ export type ContactFormValues = {
   mutualValue: string;
   nextAction: string;
   message: string;
+  clinicConnection: string;
   channels: ContactChannelInput[];
 };
 
