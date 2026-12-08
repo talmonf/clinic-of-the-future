@@ -16,6 +16,11 @@ export type ContactListRow = {
   contactStatus: string;
   source: string;
   message: string;
+  givenNameHe?: string;
+  familyNameHe?: string;
+  givenNameEn?: string;
+  familyNameEn?: string;
+  searchExtra?: string;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -73,7 +78,19 @@ export function applyContactList<T extends ContactListRow>(rows: T[], query: Con
     if (!withinDayRange(row.createdAt, query.createdFrom, query.createdTo)) return false;
     if (!withinDayRange(row.updatedAt, query.updatedFrom, query.updatedTo)) return false;
     if (!needle) return true;
-    const text = [row.name, row.organization, row.email ?? "", row.message].join("\n").toLowerCase();
+    const text = [
+      row.name,
+      row.givenNameHe ?? "",
+      row.familyNameHe ?? "",
+      row.givenNameEn ?? "",
+      row.familyNameEn ?? "",
+      row.organization,
+      row.email ?? "",
+      row.message,
+      row.searchExtra ?? "",
+    ]
+      .join("\n")
+      .toLowerCase();
     return text.includes(needle);
   });
   const factor = query.dir === "asc" ? 1 : -1;

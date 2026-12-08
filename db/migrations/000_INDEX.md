@@ -10,6 +10,7 @@ Dates in brackets are the day you **applied** the script on Neon. Leave the box 
 
 ## Checklist (mark when run)
 
+- [x] 006_contact_details.sql
 - [x] 005_meeting_files.sql
 - [x] 004_meeting_detailed_summary.sql
 - [x] 003_meeting_attendees.sql
@@ -22,6 +23,7 @@ Dates in brackets are the day you **applied** the script on Neon. Leave the box 
 
 | # | Script | Added | Summary |
 |---|--------|-------|---------|
+| 006 | `006_contact_details.sql` | 2026-12-08 | Contact names in Hebrew and English, role, department, birthday, Google contact id, repeatable emails, phones, URLs, and other contact details. Stores the Google contacts refresh token on the user. Copies each existing email into a contact channel. |
 | 005 | `005_meeting_files.sql` | 2026-10-29 | Meeting document files in the private S3 bucket: file name, description, object key, content type, and byte size. |
 | 004 | `004_meeting_detailed_summary.sql` | 2026-10-28 | Longer meeting summary, stored separately from the short summary. |
 | 003 | `003_meeting_attendees.sql` | 2026-10-28 | Meeting attendees: a junction to contacts, plus a free-text column for names that are not contacts. |

@@ -30,7 +30,18 @@ export const contactCategory = pgEnum("contact_category", [
   "vendor",
   "stakeholder",
 ]);
-export const contactSource = pgEnum("contact_source", ["manual", "inbound"]);
+export const contactSource = pgEnum("contact_source", ["manual", "inbound", "google"]);
+export const contactChannelKind = pgEnum("contact_channel_kind", [
+  "email",
+  "phone",
+  "url",
+  "address",
+  "organization",
+  "event",
+  "relation",
+  "chat",
+  "custom",
+]);
 export const contactStatus = pgEnum("contact_status", [
   "new",
   "in_conversation",
@@ -50,6 +61,9 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   name: text("name"),
   image: text("image"),
+  googleRefreshToken: text("google_refresh_token"),
+  googleAccessToken: text("google_access_token"),
+  googleTokenExpiresAt: timestamp("google_token_expires_at", { withTimezone: true }),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -111,21 +125,48 @@ export const documentSources = pgTable("document_sources", {
     .references(() => documents.id, { onDelete: "cascade" }),
 });
 
-export const contacts = pgTable("contacts", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
-  email: text("email"),
-  organization: text("organization").notNull().default(""),
-  category: contactCategory("category").notNull(),
-  source: contactSource("source").notNull().default("manual"),
-  contactStatus: contactStatus("contact_status").notNull().default("new"),
-  contribution: text("contribution").notNull().default(""),
-  mutualValue: text("mutual_value").notNull().default(""),
-  nextAction: text("next_action").notNull().default(""),
-  message: text("message").notNull().default(""),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const contacts = pgTable(
+  "contacts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    givenNameHe: text("given_name_he").notNull().default(""),
+    familyNameHe: text("family_name_he").notNull().default(""),
+    givenNameEn: text("given_name_en").notNull().default(""),
+    familyNameEn: text("family_name_en").notNull().default(""),
+    email: text("email"),
+    organization: text("organization").notNull().default(""),
+    jobTitle: text("job_title").notNull().default(""),
+    department: text("department").notNull().default(""),
+    birthday: text("birthday").notNull().default(""),
+    googleResourceName: text("google_resource_name"),
+    category: contactCategory("category").notNull(),
+    source: contactSource("source").notNull().default("manual"),
+    contactStatus: contactStatus("contact_status").notNull().default("new"),
+    contribution: text("contribution").notNull().default(""),
+    mutualValue: text("mutual_value").notNull().default(""),
+    nextAction: text("next_action").notNull().default(""),
+    message: text("message").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique("contacts_google_resource_name_key").on(table.googleResourceName)],
+);
+
+export const contactChannels = pgTable(
+  "contact_channels",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contactId: uuid("contact_id")
+      .notNull()
+      .references(() => contacts.id, { onDelete: "cascade" }),
+    kind: contactChannelKind("kind").notNull(),
+    label: text("label").notNull().default(""),
+    value: text("value").notNull(),
+    position: integer("position").notNull().default(0),
+  },
+  (table) => [index("contact_channels_contact_id_idx").on(table.contactId)],
+);
 
 export const meetings = pgTable("meetings", {
   id: uuid("id").primaryKey().defaultRandom(),

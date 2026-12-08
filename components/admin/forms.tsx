@@ -10,7 +10,9 @@ import { t } from "@/lib/i18n";
 import { appointmentKinds, contactCategories, contactStatuses, taskStatuses } from "@/lib/options";
 import { SubmitButton } from "@/components/submit-button";
 import { FileButton } from "@/components/admin/file-button";
+import { ChannelGroup } from "@/components/admin/contact-channels";
 import { Field, LevelInput, inputClass } from "@/components/admin/ui";
+import { addressLabels, emailLabels, phoneLabels, urlLabels, type ContactFormValues } from "@/lib/contact-details";
 
 type DocOption = { id: string; number: number | null; title: string };
 type Named = { id: string; title: string };
@@ -327,65 +329,195 @@ export function AppointmentForm({
   );
 }
 
-export function ContactForm({
-  row,
-}: {
-  row?: {
-    id: string;
-    name: string;
-    email: string | null;
-    organization: string;
-    category: string;
-    contactStatus: string;
-    contribution: string;
-    mutualValue: string;
-    nextAction: string;
-    message: string;
-  };
-}) {
+function FormSection({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <form action={saveContact} className="grid gap-4">
-      {row ? <input type="hidden" name="id" value={row.id} /> : null}
-      <Field label={t.public.name}>
-        <input name="name" required defaultValue={row?.name ?? ""} className={inputClass} />
-      </Field>
-      <Field label={t.public.email}>
-        <input name="email" type="email" defaultValue={row?.email ?? ""} className={inputClass} dir="ltr" />
-      </Field>
-      <Field label={t.admin.organization}>
-        <input name="organization" defaultValue={row?.organization ?? ""} className={inputClass} />
-      </Field>
-      <Field label={t.admin.contactCategory}>
-        <select name="category" defaultValue={row?.category ?? "stakeholder"} className={inputClass}>
-          {contactCategories.map((category) => (
-            <option key={category} value={category}>
-              {t.categories[category]}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label={t.admin.status}>
-        <select name="contactStatus" defaultValue={row?.contactStatus ?? "new"} className={inputClass}>
-          {contactStatuses.map((status) => (
-            <option key={status} value={status}>
-              {t.contactStatus[status]}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label={t.admin.contribution}>
-        <textarea name="contribution" defaultValue={row?.contribution ?? ""} className={inputClass} />
-      </Field>
-      <Field label={t.admin.mutualValue}>
-        <textarea name="mutualValue" defaultValue={row?.mutualValue ?? ""} className={inputClass} />
-      </Field>
-      <Field label={t.admin.nextAction}>
-        <input name="nextAction" defaultValue={row?.nextAction ?? ""} className={inputClass} />
-      </Field>
-      <Field label={t.admin.message}>
-        <textarea name="message" defaultValue={row?.message ?? ""} className={inputClass} />
-      </Field>
-      <SubmitButton>{row ? t.admin.save : t.admin.create}</SubmitButton>
+    <details className="rounded-lg border border-line bg-card px-4 py-3" {...(open ? { open: true } : {})}>
+      <summary className="cursor-pointer text-sm font-medium text-ink">{title}</summary>
+      <div className="mt-4 grid gap-4 border-t border-line pt-4">{children}</div>
+    </details>
+  );
+}
+
+function ofKind(row: ContactFormValues | undefined, kind: ContactFormValues["channels"][number]["kind"]) {
+  return (row?.channels ?? []).filter((channel) => channel.kind === kind);
+}
+
+export function ContactForm({ row }: { row?: ContactFormValues }) {
+  return (
+    <form action={saveContact} className="grid gap-3">
+      {row?.id ? <input type="hidden" name="id" value={row.id} /> : null}
+      {row?.googleResourceName ? (
+        <input type="hidden" name="googleResourceName" value={row.googleResourceName} />
+      ) : null}
+      <FormSection title={t.admin.contactSectionMain} open>
+        <Field label={t.public.name}>
+          <input name="name" required defaultValue={row?.name ?? ""} className={inputClass} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t.admin.givenNameHe}>
+            <input name="givenNameHe" defaultValue={row?.givenNameHe ?? ""} className={inputClass} />
+          </Field>
+          <Field label={t.admin.familyNameHe}>
+            <input name="familyNameHe" defaultValue={row?.familyNameHe ?? ""} className={inputClass} />
+          </Field>
+          <Field label={t.admin.givenNameEn}>
+            <input name="givenNameEn" defaultValue={row?.givenNameEn ?? ""} dir="ltr" className={inputClass} />
+          </Field>
+          <Field label={t.admin.familyNameEn}>
+            <input name="familyNameEn" defaultValue={row?.familyNameEn ?? ""} dir="ltr" className={inputClass} />
+          </Field>
+        </div>
+        <Field label={t.admin.contactCategory}>
+          <select name="category" defaultValue={row?.category ?? "stakeholder"} className={inputClass}>
+            {contactCategories.map((category) => (
+              <option key={category} value={category}>
+                {t.categories[category]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t.admin.status}>
+          <select name="contactStatus" defaultValue={row?.contactStatus ?? "new"} className={inputClass}>
+            {contactStatuses.map((status) => (
+              <option key={status} value={status}>
+                {t.contactStatus[status]}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </FormSection>
+      <FormSection title={t.admin.contactSectionReach}>
+        <ChannelGroup
+          title={t.public.email}
+          kind="email"
+          rows={ofKind(row, "email")}
+          addLabel={t.admin.addEmail}
+          labelCaption={t.admin.fieldLabel}
+          valueCaption={t.public.email}
+          presets={emailLabels}
+          defaultLabel="work"
+          valueDir="ltr"
+          valueType="email"
+        />
+        <ChannelGroup
+          title={t.admin.phone}
+          kind="phone"
+          rows={ofKind(row, "phone")}
+          addLabel={t.admin.addPhone}
+          labelCaption={t.admin.fieldLabel}
+          valueCaption={t.admin.phone}
+          presets={phoneLabels}
+          defaultLabel="mobile"
+          valueDir="ltr"
+          valueType="tel"
+        />
+        <ChannelGroup
+          title={t.admin.link}
+          kind="url"
+          rows={ofKind(row, "url")}
+          addLabel={t.admin.addUrl}
+          labelCaption={t.admin.fieldLabel}
+          valueCaption={t.admin.link}
+          presets={urlLabels}
+          defaultLabel="website"
+          valueDir="ltr"
+        />
+      </FormSection>
+      <FormSection title={t.admin.contactSectionOrganization}>
+        <Field label={t.admin.organization}>
+          <input name="organization" defaultValue={row?.organization ?? ""} className={inputClass} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t.admin.jobTitle}>
+            <input name="jobTitle" defaultValue={row?.jobTitle ?? ""} className={inputClass} />
+          </Field>
+          <Field label={t.admin.department}>
+            <input name="department" defaultValue={row?.department ?? ""} className={inputClass} />
+          </Field>
+        </div>
+        <ChannelGroup
+          title={t.admin.extraOrganizations}
+          kind="organization"
+          rows={ofKind(row, "organization")}
+          addLabel={t.admin.addOrganization}
+          labelCaption={t.admin.jobTitle}
+          valueCaption={t.admin.organization}
+        />
+      </FormSection>
+      <FormSection title={t.admin.contactSectionAddress}>
+        <ChannelGroup
+          kind="address"
+          rows={ofKind(row, "address")}
+          addLabel={t.admin.addAddress}
+          labelCaption={t.admin.fieldLabel}
+          valueCaption={t.admin.contactSectionAddress}
+          presets={addressLabels}
+          defaultLabel="work"
+          multiline
+        />
+      </FormSection>
+      <FormSection title={t.admin.contactSectionDates}>
+        <Field label={t.admin.birthday}>
+          <input
+            name="birthday"
+            defaultValue={row?.birthday ?? ""}
+            placeholder="YYYY-MM-DD"
+            dir="ltr"
+            className={inputClass}
+          />
+        </Field>
+        <ChannelGroup
+          title={t.admin.significantDates}
+          kind="event"
+          rows={ofKind(row, "event")}
+          addLabel={t.admin.addDate}
+          labelCaption={t.admin.occasion}
+          valueCaption={t.admin.date}
+          valueDir="ltr"
+        />
+      </FormSection>
+      <FormSection title={t.admin.contactSectionPlanning}>
+        <Field label={t.admin.contribution}>
+          <textarea name="contribution" defaultValue={row?.contribution ?? ""} className={inputClass} />
+        </Field>
+        <Field label={t.admin.mutualValue}>
+          <textarea name="mutualValue" defaultValue={row?.mutualValue ?? ""} className={inputClass} />
+        </Field>
+        <Field label={t.admin.nextAction}>
+          <input name="nextAction" defaultValue={row?.nextAction ?? ""} className={inputClass} />
+        </Field>
+        <Field label={t.admin.message}>
+          <textarea name="message" defaultValue={row?.message ?? ""} className={inputClass} />
+        </Field>
+      </FormSection>
+      <FormSection title={t.admin.contactSectionOther}>
+        <ChannelGroup
+          title={t.admin.relatedPeople}
+          kind="relation"
+          rows={ofKind(row, "relation")}
+          addLabel={t.admin.addRelation}
+          labelCaption={t.admin.relationType}
+          valueCaption={t.public.name}
+        />
+        <ChannelGroup
+          title={t.admin.chatHandles}
+          kind="chat"
+          rows={ofKind(row, "chat")}
+          addLabel={t.admin.addChat}
+          labelCaption={t.admin.chatProtocol}
+          valueCaption={t.admin.chatHandles}
+          valueDir="ltr"
+        />
+        <ChannelGroup
+          title={t.admin.customFields}
+          kind="custom"
+          rows={ofKind(row, "custom")}
+          addLabel={t.admin.addCustom}
+          labelCaption={t.admin.customFieldName}
+          valueCaption={t.admin.details}
+        />
+      </FormSection>
+      <SubmitButton>{row?.id ? t.admin.save : t.admin.create}</SubmitButton>
     </form>
   );
 }
