@@ -268,6 +268,9 @@ export const he = {
     agentActive: "פעיל",
     agentInactive: "מושהה",
     back: "חזרה לרשימה",
+    cluster: "אשכול",
+    action: "פעולה",
+    actor: "מבצע",
   },
 };
 
@@ -541,6 +544,9 @@ export const en: typeof he = {
     agentActive: "Active",
     agentInactive: "Paused",
     back: "Back to the list",
+    cluster: "Cluster",
+    action: "Action",
+    actor: "Actor",
   },
 };
 

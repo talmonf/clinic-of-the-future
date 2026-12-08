@@ -2,7 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { saveDocument } from "@/lib/actions/documents";
 import { AgentPanel } from "@/components/admin/agent-panel";
 import { NotesPanel } from "@/components/admin/notes-panel";
-import { BackLink, Field, Flash, inputClass } from "@/components/admin/ui";
+import { BackLink, Field, Flash, inputClass, sectionTitleClass, titleClass } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { getDb } from "@/lib/db";
 import { aiAgents, aiRuns, documentSources, documentVersions, documents, notes } from "@/lib/db/schema";
@@ -73,7 +73,7 @@ export default async function DocumentPage({
           {" · "}
           {t.admin.updated} {formatWhen(doc.updatedAt)}
         </p>
-        <h1 className="mt-1 font-serif text-3xl">{doc.title}</h1>
+        <h1 className={`mt-1 ${titleClass}`}>{doc.title}</h1>
       </header>
       <Flash {...flash} />
       {sources.length > 0 ? (
@@ -134,7 +134,7 @@ export default async function DocumentPage({
       />
       <NotesPanel back={`/admin/documents/${doc.id}`} hidden={{ documentId: doc.id }} rows={noteRows} />
       <section className="mt-10">
-        <h2 className="font-serif text-2xl">{t.admin.history}</h2>
+        <h2 className={sectionTitleClass}>{t.admin.history}</h2>
         <ul className="mt-3 space-y-2">
           {versions.map((version) => (
             <li key={version.id}>

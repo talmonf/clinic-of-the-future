@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { recordAudit } from "@/lib/audit";
 import { getDb, isDbUnavailable } from "@/lib/db";
 import { tasks } from "@/lib/db/schema";
@@ -29,7 +30,7 @@ export async function saveTask(formData: FormData) {
   const user = await requireUser();
   const id = optionalId(textValue(formData, "id"));
   const returnTo = meetingReturn(textValue(formData, "returnTo"));
-  const path = id ? `/admin/tasks/${id}` : (returnTo ?? "/admin/tasks");
+  const path = id ? `/admin/tasks/${id}` : (returnTo ?? "/admin/tasks/new");
   const title = textValue(formData, "title");
   const status = textValue(formData, "status") || "open";
   if (!title || !isTaskStatus(status)) go(path, { error: "invalid" });
@@ -64,8 +65,12 @@ export async function saveTask(formData: FormData) {
         summary: title,
       });
       revalidatePath("/admin/tasks");
-      if (returnTo) revalidatePath(returnTo);
-      go(returnTo ?? "/admin/tasks", { notice: "created" });
+      if (returnTo) {
+        revalidatePath(returnTo);
+        go(returnTo, { notice: "created" });
+      }
+      if (row?.id) go(`/admin/tasks/${row.id}`, { notice: "created" });
+      go("/admin/tasks", { notice: "created" });
     }
   } catch (error) {
     bail(path, error);
@@ -75,13 +80,32 @@ export async function saveTask(formData: FormData) {
   go(path, { notice: "saved" });
 }
 
+function taskListReturn(value: string) {
+  if (!value.startsWith("/admin/tasks")) return "/admin/tasks";
+  let url: URL;
+  try {
+    url = new URL(value, "http://local");
+  } catch {
+    return "/admin/tasks";
+  }
+  if (url.origin !== "http://local" || url.pathname !== "/admin/tasks") return "/admin/tasks";
+  return `${url.pathname}${url.search}`;
+}
+
+function withFlag(path: string, key: "notice" | "error", value: string) {
+  const url = new URL(path, "http://local");
+  url.searchParams.set(key, value);
+  const search = url.searchParams.toString();
+  return search ? `${url.pathname}?${search}` : url.pathname;
+}
+
 export async function setTaskStatus(formData: FormData) {
   const user = await requireUser();
   const id = optionalId(textValue(formData, "id"));
   const status = textValue(formData, "status");
-  const meetingId = optionalId(textValue(formData, "meeting"));
-  const back = meetingId ? { meeting: meetingId } : {};
-  if (!id || !isTaskStatus(status)) go("/admin/tasks", { ...back, error: "invalid" });
+  const back = taskListReturn(textValue(formData, "returnTo"));
+  const meetingId = optionalId(new URL(back, "http://local").searchParams.get("meeting") ?? "");
+  if (!id || !isTaskStatus(status)) redirect(withFlag(back, "error", "invalid"));
   try {
     const db = getDb();
     await db.update(tasks).set({ status, updatedAt: new Date() }).where(eq(tasks.id, id));
@@ -94,10 +118,10 @@ export async function setTaskStatus(formData: FormData) {
     });
   } catch (error) {
     rethrow(error);
-    if (isDbUnavailable(error)) go("/admin/tasks", { ...back, error: "unavailable" });
-    go("/admin/tasks", { ...back, error: "generic" });
+    if (isDbUnavailable(error)) redirect(withFlag(back, "error", "unavailable"));
+    redirect(withFlag(back, "error", "generic"));
   }
   revalidatePath("/admin/tasks");
   if (meetingId) revalidatePath(`/admin/meetings/${meetingId}`);
-  go("/admin/tasks", { ...back, notice: "saved" });
+  redirect(withFlag(back, "notice", "saved"));
 }

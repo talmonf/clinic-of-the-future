@@ -1,6 +1,7 @@
 "use client";
 
 import { signIn } from "next-auth/react";
+import { buttonClass } from "@/components/admin/ui";
 import { t } from "@/lib/i18n";
 
 export function SignInButton({ disabled }: { disabled: boolean }) {
@@ -9,7 +10,7 @@ export function SignInButton({ disabled }: { disabled: boolean }) {
       type="button"
       disabled={disabled}
       onClick={() => signIn("google", { callbackUrl: "/admin" })}
-      className="rounded-md bg-olive px-4 py-2 text-sm text-card hover:bg-olive-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className={`${buttonClass} disabled:cursor-not-allowed`}
     >
       {t.login.google}
     </button>

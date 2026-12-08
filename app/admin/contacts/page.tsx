@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ContactFilters } from "@/components/admin/contact-filters";
-import { Flash } from "@/components/admin/ui";
+import { CreateLink, Flash, ListHeader } from "@/components/admin/ui";
 import { applyContactList, contactListHref, contactListQuery, type ContactSort } from "@/lib/contacts-list";
 import { getDb } from "@/lib/db";
 import { contacts } from "@/lib/db/schema";
@@ -46,12 +46,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Sea
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="font-serif text-3xl text-ink">{t.nav.contacts}</h1>
-        <Link href="/admin/contacts/new" className="inline-flex shrink-0 items-center justify-center rounded-md bg-olive px-3 py-1.5 text-sm text-paper hover:bg-olive-2">
-          {t.admin.create}
-        </Link>
-      </div>
+      <ListHeader title={t.nav.contacts} action={<CreateLink href="/admin/contacts/new" />} />
       <Flash {...flash} />
       <ContactFilters query={query} />
       <div className="overflow-x-auto rounded-lg border border-line bg-card">

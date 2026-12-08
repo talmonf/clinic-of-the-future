@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandLockup } from "@/components/brand-lockup";
 import { SignOutButton } from "@/components/sign-out-button";
 import { t } from "@/lib/i18n";
 
@@ -24,9 +25,7 @@ export function AdminNav({ email }: { email: string }) {
   const pathname = usePathname();
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-line bg-card px-4 py-5 md:h-dvh md:w-56 md:overflow-auto md:border-b-0 md:border-s">
-      <Link href="/" className="font-serif text-lg leading-6 text-ink">
-        {t.meta.title}
-      </Link>
+      <BrandLockup size="sm" />
       <p className="mt-2 break-all text-xs text-muted">{email}</p>
       <nav className="mt-6 flex flex-wrap gap-2 md:flex-col">
         {links.map(([href, label]) => {

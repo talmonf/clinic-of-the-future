@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLockup } from "@/components/brand-lockup";
 import { InterestForm } from "@/components/interest-form";
 import { MentariaEdge, MentariaMark, MentariaSwoosh, MentariaWaves, ServiceIcon } from "@/components/mentaria-mark";
 import { founders } from "@/lib/founders";
@@ -6,21 +7,10 @@ import { t } from "@/lib/i18n";
 
 export default function HomePage() {
   return (
-    <div className="mentaria relative min-h-screen overflow-x-hidden">
+    <div className="relative min-h-screen overflow-x-hidden">
       <header className="relative z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
-          <Link href="/" className="flex min-w-0 items-center gap-3" dir="ltr">
-            <MentariaMark className="size-12 shrink-0 md:size-14" />
-            <span className="h-10 w-px shrink-0 bg-teal/35" aria-hidden="true" />
-            <span dir="rtl" className="flex min-w-0 flex-col items-start">
-              <span className="text-2xl font-semibold leading-none tracking-tight text-teal-deep md:text-[1.7rem]">
-                {t.public.brand}
-              </span>
-              <span dir="ltr" className="mt-1 text-[0.68rem] font-medium tracking-[0.28em] text-teal">
-                {t.public.wordmark}
-              </span>
-            </span>
-          </Link>
+          <BrandLockup />
           <Link
             href="/login"
             className="shrink-0 rounded-md border border-teal/25 bg-card/80 px-3 py-1.5 text-sm text-teal-deep hover:border-teal hover:bg-teal hover:text-cream"

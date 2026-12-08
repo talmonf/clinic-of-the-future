@@ -1,39 +1,64 @@
-import Link from "next/link";
-import { desc } from "drizzle-orm";
-import { RiskForm } from "@/components/admin/forms";
-import { Flash, PageIntro } from "@/components/admin/ui";
+import { RiskFilters } from "@/components/admin/risk-filters";
+import { LinkedCell, RecordTable, SortHead, sortMark } from "@/components/admin/record-table";
+import { CreateLink, Flash, ListHeader } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
 import { risks } from "@/lib/db/schema";
+import { formatWhen } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { nextSortDir } from "@/lib/list-query";
 import { feedback, type SearchParams } from "@/lib/page";
+import { applyRiskList, riskListHref, riskListQuery, type RiskSort } from "@/lib/risks-list";
 import { requireUser } from "@/lib/session";
+
+const columns: { key: RiskSort; label: string }[] = [
+  { key: "risk", label: t.admin.risk },
+  { key: "probability", label: t.admin.probability },
+  { key: "impact", label: t.admin.impact },
+  { key: "owner", label: t.admin.owner },
+  { key: "created", label: t.admin.createdOn },
+  { key: "updated", label: t.admin.updatedOn },
+];
+
+const ascendingFirst: RiskSort[] = ["risk", "probability", "impact", "owner"];
 
 export default async function RisksPage({ searchParams }: { searchParams: SearchParams }) {
   await requireUser();
+  const params = await searchParams;
   const flash = await feedback(searchParams);
-  const rows = await getDb().select().from(risks).orderBy(desc(risks.createdAt));
+  const query = riskListQuery(params);
+  const rows = applyRiskList(await getDb().select().from(risks), query);
+
   return (
     <div>
-      <PageIntro title={t.nav.risks} />
+      <ListHeader title={t.nav.risks} action={<CreateLink href="/admin/risks/new" />} />
       <Flash {...flash} />
-      <details className="mb-8 rounded-lg border border-line bg-card p-4">
-        <summary className="cursor-pointer">{t.admin.create}</summary>
-        <div className="mt-4 max-w-2xl">
-          <RiskForm />
-        </div>
-      </details>
-      <ul className="divide-y divide-line rounded-lg border border-line bg-card">
-        {rows.map((row) => (
-          <li key={row.id}>
-            <Link href={`/admin/risks/${row.id}`} className="block px-4 py-3 hover:bg-paper">
-              <span>{row.risk}</span>
-              <span className="mt-1 block text-sm text-muted">
-                {t.admin.probability}: {row.probability || "—"} · {t.admin.impact}: {row.impact || "—"}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <RiskFilters query={query} />
+      <RecordTable
+        minWidth="min-w-[52rem]"
+        head={columns.map((column) => {
+          const dir = nextSortDir(column.key, query.sort, query.dir, ascendingFirst);
+          return (
+            <SortHead key={column.key} href={riskListHref(query, { sort: column.key, dir })}>
+              {column.label}
+              {sortMark(query.sort === column.key, query.dir)}
+            </SortHead>
+          );
+        })}
+      >
+        {rows.map((row) => {
+          const href = `/admin/risks/${row.id}`;
+          return (
+            <tr key={row.id} className="group border-t border-line">
+              <LinkedCell href={href}>{row.risk}</LinkedCell>
+              <LinkedCell href={href}>{row.probability || "—"}</LinkedCell>
+              <LinkedCell href={href}>{row.impact || "—"}</LinkedCell>
+              <LinkedCell href={href}>{row.ownerName || "—"}</LinkedCell>
+              <LinkedCell href={href}>{formatWhen(row.createdAt)}</LinkedCell>
+              <LinkedCell href={href}>{formatWhen(row.updatedAt)}</LinkedCell>
+            </tr>
+          );
+        })}
+      </RecordTable>
       {rows.length === 0 ? <p className="mt-4 text-sm text-muted">{t.admin.empty}</p> : null}
     </div>
   );

@@ -23,7 +23,7 @@ function day(value: string) {
 export async function saveDecision(formData: FormData) {
   const user = await requireUser();
   const id = optionalId(textValue(formData, "id"));
-  const path = id ? `/admin/decisions/${id}` : "/admin/decisions";
+  const path = id ? `/admin/decisions/${id}` : "/admin/decisions/new";
   const subject = textValue(formData, "subject");
   const decision = textValue(formData, "decision");
   if (!subject || !decision) go(path, { error: "invalid" });
@@ -52,6 +52,7 @@ export async function saveDecision(formData: FormData) {
         summary: subject,
       });
       revalidatePath("/admin/decisions");
+      if (row?.id) go(`/admin/decisions/${row.id}`, { notice: "created" });
       go("/admin/decisions", { notice: "created" });
     }
     await recordAudit({
@@ -71,7 +72,7 @@ export async function saveDecision(formData: FormData) {
 export async function saveAssumption(formData: FormData) {
   const user = await requireUser();
   const id = optionalId(textValue(formData, "id"));
-  const path = id ? `/admin/assumptions/${id}` : "/admin/assumptions";
+  const path = id ? `/admin/assumptions/${id}` : "/admin/assumptions/new";
   const statement = textValue(formData, "statement");
   if (!statement) go(path, { error: "invalid" });
   const values = {
@@ -105,6 +106,7 @@ export async function saveAssumption(formData: FormData) {
         summary: statement,
       });
       revalidatePath("/admin/assumptions");
+      if (row?.id) go(`/admin/assumptions/${row.id}`, { notice: "created" });
       go("/admin/assumptions", { notice: "created" });
     }
   } catch (error) {
@@ -117,7 +119,7 @@ export async function saveAssumption(formData: FormData) {
 export async function saveRisk(formData: FormData) {
   const user = await requireUser();
   const id = optionalId(textValue(formData, "id"));
-  const path = id ? `/admin/risks/${id}` : "/admin/risks";
+  const path = id ? `/admin/risks/${id}` : "/admin/risks/new";
   const risk = textValue(formData, "risk");
   if (!risk) go(path, { error: "invalid" });
   const values = {
@@ -150,6 +152,7 @@ export async function saveRisk(formData: FormData) {
         summary: risk,
       });
       revalidatePath("/admin/risks");
+      if (row?.id) go(`/admin/risks/${row.id}`, { notice: "created" });
       go("/admin/risks", { notice: "created" });
     }
   } catch (error) {

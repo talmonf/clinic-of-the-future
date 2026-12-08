@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { confirmMeetingFileUpload, prepareMeetingFileUpload, removeMeetingFile, updateMeetingFileDescription } from "@/lib/actions/meeting-files";
 import { FileButton } from "@/components/admin/file-button";
-import { buttonClass, inputClass, quietClass } from "@/components/admin/ui";
+import { buttonClass, inputClass, quietClass, sectionTitleClass } from "@/components/admin/ui";
 import { formatBytes } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
@@ -128,7 +128,7 @@ export function MeetingFilesPanel({ meetingId, files }: { meetingId: string; fil
 
   return (
     <section className="mt-10 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-serif text-2xl">{t.nav.files}</h2>
+      <h2 className={sectionTitleClass}>{t.nav.files}</h2>
       <p className="mt-2 text-sm leading-6 text-muted">{t.admin.filesHelp}</p>
       {files.length === 0 ? <p className="mt-4 text-sm text-muted">{t.admin.empty}</p> : null}
       {files.length > 0 ? (

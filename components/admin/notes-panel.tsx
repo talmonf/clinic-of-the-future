@@ -2,7 +2,7 @@ import { addNote } from "@/lib/actions/documents";
 import { formatWhen } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { SubmitButton } from "@/components/submit-button";
-import { Field, inputClass } from "@/components/admin/ui";
+import { Field, inputClass, sectionTitleClass } from "@/components/admin/ui";
 
 export function NotesPanel({
   back,
@@ -15,7 +15,7 @@ export function NotesPanel({
 }) {
   return (
     <section className="mt-10">
-      <h2 className="font-serif text-2xl">{t.admin.notes}</h2>
+      <h2 className={sectionTitleClass}>{t.admin.notes}</h2>
       {rows.length === 0 ? <p className="mt-3 text-sm text-muted">{t.admin.empty}</p> : null}
       <ul className="mt-4 space-y-3">
         {rows.map((note) => (

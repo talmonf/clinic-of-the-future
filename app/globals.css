@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3eee4;
-  --paper-2: #e7dfd0;
-  --ink: #1c1915;
-  --muted: #5c534a;
-  --line: #d5cbbd;
-  --olive: #24382e;
-  --olive-2: #3c5a49;
+  --paper: #f6f3ee;
+  --paper-2: #e4f0f1;
+  --ink: #143e4e;
+  --muted: #3e6572;
+  --line: #d3e3e6;
+  --olive: #1a6574;
+  --olive-2: #124e5c;
   --clay: #8a4632;
-  --card: #fbf7f0;
+  --card: #fbfaf7;
   --cream: #f6f3ee;
   --teal: #1a6574;
   --teal-deep: #143e4e;
@@ -31,7 +31,7 @@
   --color-teal-deep: var(--teal-deep);
   --color-teal-soft: var(--teal-soft);
   --font-sans: var(--font-heebo), sans-serif;
-  --font-serif: var(--font-frank), serif;
+  --font-serif: var(--font-heebo), sans-serif;
 }
 
 body {
@@ -41,27 +41,9 @@ body {
 }
 
 ::selection {
-  background: #e4d3c4;
+  background: #d3ebe8;
 }
 
 textarea {
   min-height: 7rem;
-}
-
-/* Public home page only. Admin and login keep the paper and olive tokens above. */
-.mentaria {
-  --paper: #f6f3ee;
-  --paper-2: #e4f0f1;
-  --ink: #143e4e;
-  --muted: #3e6572;
-  --line: #d3e3e6;
-  --olive: #1a6574;
-  --olive-2: #124e5c;
-  --card: #fbfaf7;
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.mentaria ::selection {
-  background: #d3ebe8;
 }

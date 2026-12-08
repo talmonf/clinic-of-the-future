@@ -5,7 +5,7 @@ import { MeetingForm, MeetingTaskForm, TranscriptImport } from "@/components/adm
 import { MeetingFilesPanel } from "@/components/admin/meeting-files-panel";
 import { NotesPanel } from "@/components/admin/notes-panel";
 import { RecordingPanel } from "@/components/admin/recording-panel";
-import { BackLink, Flash, PageIntro } from "@/components/admin/ui";
+import { BackLink, Flash, PageIntro, sectionTitleClass } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
 import { aiAgents, aiRuns, contacts, documents, meetingAttendees, meetingFiles, meetings, notes, tasks } from "@/lib/db/schema";
 import { formatDay } from "@/lib/format";
@@ -123,7 +123,7 @@ export default async function MeetingPage({
       />
       <MeetingFilesPanel meetingId={row.id} files={savedFiles} />
       <section className="mt-10">
-        <h2 className="font-serif text-2xl">{t.admin.actionItems}</h2>
+        <h2 className={sectionTitleClass}>{t.admin.actionItems}</h2>
         {taskRows.length === 0 ? <p className="mt-3 text-sm text-muted">{t.admin.empty}</p> : null}
         {taskRows.length > 0 ? (
           <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-card">

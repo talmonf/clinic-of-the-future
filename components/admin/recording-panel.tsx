@@ -4,7 +4,7 @@ import { useState } from "react";
 import { confirmRecordingUpload, prepareRecordingUpload, removeRecording } from "@/lib/actions/meetings";
 import { FileButton } from "@/components/admin/file-button";
 import { t } from "@/lib/i18n";
-import { buttonClass, quietClass } from "@/components/admin/ui";
+import { buttonClass, quietClass, sectionTitleClass } from "@/components/admin/ui";
 
 type Recording = {
   name: string;
@@ -96,7 +96,7 @@ export function RecordingPanel({ meetingId, recording }: { meetingId: string; re
 
   return (
     <section className="mt-10 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-serif text-2xl">{t.admin.recording}</h2>
+      <h2 className={sectionTitleClass}>{t.admin.recording}</h2>
       <p className="mt-2 text-sm leading-6 text-muted">{t.admin.recordingHelp}</p>
       {recording ? (
         <div className="mt-4">

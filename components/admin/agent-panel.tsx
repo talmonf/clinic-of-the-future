@@ -2,7 +2,7 @@ import { applyRun, runAgent } from "@/lib/actions/ai-runs";
 import { formatWhen } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { SubmitButton } from "@/components/submit-button";
-import { Field, inputClass, quietClass } from "@/components/admin/ui";
+import { Field, inputClass, quietClass, sectionTitleClass } from "@/components/admin/ui";
 
 type Agent = { id: string; name: string; slug: string };
 type Run = {
@@ -30,7 +30,7 @@ export function AgentPanel({
 }) {
   return (
     <section className="mt-10 rounded-xl border border-line bg-card p-5">
-      <h2 className="font-serif text-2xl">{t.admin.aiTitle}</h2>
+      <h2 className={sectionTitleClass}>{t.admin.aiTitle}</h2>
       <p className="mt-2 text-sm leading-6 text-muted">{t.admin.aiHelp}</p>
       {agents.length === 0 ? (
         <p className="mt-4 text-sm text-muted">{t.admin.noAgents}</p>

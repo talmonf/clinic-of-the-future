@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import { MeetingFilters } from "@/components/admin/meeting-filters";
-import { Flash } from "@/components/admin/ui";
+import { CreateLink, Flash, ListHeader } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
 import { contacts, meetingAttendees, meetings } from "@/lib/db/schema";
 import { formatWhen, meetingOtherNames } from "@/lib/format";
@@ -85,12 +85,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Sea
   );
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="font-serif text-3xl text-ink">{t.nav.meetings}</h1>
-        <Link href="/admin/meetings/new" className="inline-flex shrink-0 items-center justify-center rounded-md bg-olive px-3 py-1.5 text-sm text-paper hover:bg-olive-2">
-          {t.admin.create}
-        </Link>
-      </div>
+      <ListHeader title={t.nav.meetings} action={<CreateLink href="/admin/meetings/new" />} />
       <Flash {...flash} />
       <MeetingFilters query={query} people={people} />
       <div className="overflow-x-auto rounded-lg border border-line bg-card">

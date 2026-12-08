@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
+import { BrandLockup } from "@/components/brand-lockup";
 import { LoginButton } from "@/components/login-button";
 import { authOptions, googleAuthConfigured } from "@/lib/auth";
 import { getDb, isDbUnavailable } from "@/lib/db";
@@ -51,15 +51,17 @@ export default async function LoginPage({
         : null;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6 py-16">
-      <Link href="/" className="text-sm text-olive underline-offset-4 hover:underline">
-        {t.nav.home}
-      </Link>
-      <h1 className="mt-6 font-serif text-4xl">{t.login.title}</h1>
-      <p className="mt-3 leading-7 text-muted">{t.login.lead}</p>
-      {message ? <p className="mt-6 rounded-md border border-clay/40 bg-card px-3 py-2 text-sm text-clay">{message}</p> : null}
-      <div className="mt-6">
-        <LoginButton disabled={!configured} />
+    <main className="min-h-screen">
+      <header className="mx-auto flex max-w-6xl items-center px-6 py-5">
+        <BrandLockup size="sm" />
+      </header>
+      <div className="mx-auto flex max-w-lg flex-col px-6 pt-12 pb-16 md:pt-24">
+        <h1 className="text-4xl font-semibold tracking-tight text-teal-deep">{t.login.title}</h1>
+        <p className="mt-3 leading-7 text-muted">{t.login.lead}</p>
+        {message ? <p className="mt-6 rounded-md border border-clay/40 bg-card px-3 py-2 text-sm text-clay">{message}</p> : null}
+        <div className="mt-6">
+          <LoginButton disabled={!configured} />
+        </div>
       </div>
     </main>
   );

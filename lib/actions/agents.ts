@@ -19,7 +19,7 @@ function bail(path: string, error: unknown): never {
 export async function saveAgent(formData: FormData) {
   const user = await requireUser();
   const id = optionalId(textValue(formData, "id"));
-  const path = "/admin/agents";
+  const path = id ? `/admin/agents/${id}` : "/admin/agents/new";
   const name = textValue(formData, "name");
   const purpose = textValue(formData, "purpose");
   const systemPrompt = String(formData.get("systemPrompt") ?? "").trim();
@@ -54,10 +54,14 @@ export async function saveAgent(formData: FormData) {
         entityId: row?.id,
         summary: `${slug}: ${name}`,
       });
+      revalidatePath("/admin/agents");
+      if (row?.id) go(`/admin/agents/${row.id}`, { notice: "created" });
+      go("/admin/agents", { notice: "created" });
     }
   } catch (error) {
     bail(path, error);
   }
+  revalidatePath("/admin/agents");
   revalidatePath(path);
-  go(path, { notice: id ? "saved" : "created" });
+  go(path, { notice: "saved" });
 }

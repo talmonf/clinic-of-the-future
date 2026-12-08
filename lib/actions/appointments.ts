@@ -19,7 +19,7 @@ function bail(path: string, error: unknown): never {
 export async function saveAppointment(formData: FormData) {
   const user = await requireUser();
   const id = optionalId(textValue(formData, "id"));
-  const path = id ? `/admin/appointments/${id}` : "/admin/appointments";
+  const path = id ? `/admin/appointments/${id}` : "/admin/appointments/new";
   const title = textValue(formData, "title");
   const kind = textValue(formData, "kind");
   if (!title || !isAppointmentKind(kind)) go(path, { error: "invalid" });
