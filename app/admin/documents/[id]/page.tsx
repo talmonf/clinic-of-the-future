@@ -1,12 +1,14 @@
+import Link from "next/link";
 import { and, desc, eq } from "drizzle-orm";
 import { saveDocument } from "@/lib/actions/documents";
 import { AgentPanel } from "@/components/admin/agent-panel";
 import { NotesPanel } from "@/components/admin/notes-panel";
-import { BackLink, Field, Flash, inputClass, sectionTitleClass, titleClass } from "@/components/admin/ui";
+import { BackLink, CreateLink, Field, Flash, inputClass, sectionTitleClass, titleClass } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { getDb } from "@/lib/db";
-import { aiAgents, aiRuns, documentSources, documentVersions, documents, notes } from "@/lib/db/schema";
-import { formatWhen } from "@/lib/format";
+import { aiAgents, aiRuns, documentSources, documentVersions, documents, notes, tasks } from "@/lib/db/schema";
+import { formatDay, formatWhen } from "@/lib/format";
+import { taskIsOverdue } from "@/lib/tasks-list";
 import { t } from "@/lib/i18n";
 import { documentStatuses } from "@/lib/options";
 import { feedback, type SearchParams } from "@/lib/page";
@@ -45,6 +47,7 @@ export default async function DocumentPage({
     .orderBy(desc(documentVersions.version))
     .limit(8);
   const noteRows = await db.select().from(notes).where(eq(notes.documentId, id)).orderBy(desc(notes.createdAt));
+  const taskRows = await db.select().from(tasks).where(eq(tasks.documentId, id)).orderBy(desc(tasks.createdAt));
   const agents = await db.select().from(aiAgents).where(eq(aiAgents.active, true)).orderBy(aiAgents.name);
   const runs = await db
     .select({
@@ -125,6 +128,30 @@ export default async function DocumentPage({
         <p className="text-sm text-muted">{t.admin.manualSave}</p>
         <SubmitButton>{t.admin.save}</SubmitButton>
       </form>
+      <section className="mt-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className={sectionTitleClass}>{t.admin.documentTasks}</h2>
+          <CreateLink href={`/admin/tasks/new?document=${doc.id}`} />
+        </div>
+        {taskRows.length === 0 ? <p className="mt-3 text-sm text-muted">{t.admin.empty}</p> : null}
+        {taskRows.length > 0 ? (
+          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-card">
+            {taskRows.map((task) => (
+              <li key={task.id} className="px-4 py-3">
+                <Link href={`/admin/tasks/${task.id}`} className="font-medium hover:underline">
+                  {task.title}
+                </Link>
+                <p className="mt-1 text-sm text-muted">
+                  {t.taskStatus[task.status]}
+                  {task.ownerName ? ` · ${task.ownerName}` : ""}
+                  {task.dueOn ? ` · ${formatDay(task.dueOn)}` : ""}
+                  {taskIsOverdue(task) ? ` · ${t.admin.overdue}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
       <AgentPanel
         targetType="document"
         targetId={doc.id}

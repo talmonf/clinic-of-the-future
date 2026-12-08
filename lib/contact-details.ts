@@ -56,6 +56,37 @@ export function isGoogleResourceName(value: string) {
   return /^people\/[A-Za-z0-9._-]+$/.test(value);
 }
 
+/** Stored YYYY-MM-DD or MM-DD, shown as dd/mm/yyyy or dd/mm. */
+export function birthdayToDisplay(value: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-");
+    return `${day}/${month}/${year}`;
+  }
+  if (/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value)) {
+    const [month, day] = value.split("-");
+    return `${day}/${month}`;
+  }
+  return value;
+}
+
+/** Empty string when blank, stored form when valid, null when not a date. */
+export function birthdayFromDisplay(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed) || /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(trimmed)) {
+    return isBirthdayValue(trimmed) ? trimmed : null;
+  }
+  const full = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+  if (full) {
+    const stored = `${full[3]}-${full[2]}-${full[1]}`;
+    return isBirthdayValue(stored) ? stored : null;
+  }
+  const short = /^(\d{2})\/(\d{2})$/.exec(trimmed);
+  if (!short) return null;
+  const stored = `${short[2]}-${short[1]}`;
+  return isBirthdayValue(stored) ? stored : null;
+}
+
 export function isBirthdayValue(value: string) {
   if (!value) return true;
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {

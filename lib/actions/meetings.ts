@@ -7,7 +7,7 @@ import { getDb, isDbUnavailable } from "@/lib/db";
 import { contacts, meetingAttendees, meetings } from "@/lib/db/schema";
 import { joinMeetingOtherNames, meetingStartsAt, textValue } from "@/lib/format";
 import { go, rethrow } from "@/lib/go";
-import { optionalId } from "@/lib/options";
+import { isMeetingKind, optionalId, taskFormReturn } from "@/lib/options";
 import { requireUser } from "@/lib/session";
 import {
   MAX_RECORDING_BYTES,
@@ -35,7 +35,8 @@ export async function saveMeeting(formData: FormData) {
   const id = optionalId(textValue(formData, "id"));
   const path = id ? `/admin/meetings/${id}` : "/admin/meetings/new";
   const title = textValue(formData, "title");
-  if (!title) go(path, { error: "invalid" });
+  const kind = textValue(formData, "kind");
+  if (!title || !isMeetingKind(kind)) go(path, { error: "invalid" });
   const startsAt = meetingStartsAt(textValue(formData, "meetingDate"), textValue(formData, "meetingTime"));
   if (startsAt === "invalid") go(path, { error: "invalid" });
   const contactIds = [
@@ -48,6 +49,7 @@ export async function saveMeeting(formData: FormData) {
   ];
   const values = {
     title,
+    kind,
     startsAt,
     documentId: optionalId(textValue(formData, "documentId")),
     agenda: textValue(formData, "agenda"),
@@ -62,6 +64,7 @@ export async function saveMeeting(formData: FormData) {
     updatedAt: new Date(),
   };
 
+  let createdId: string | undefined;
   try {
     const db = getDb();
     if (contactIds.length) {
@@ -86,12 +89,13 @@ export async function saveMeeting(formData: FormData) {
       });
     } else {
       const [row] = await db.insert(meetings).values(values).returning({ id: meetings.id });
-      if (row?.id) await replaceAttendees(row.id);
+      createdId = row?.id;
+      if (createdId) await replaceAttendees(createdId);
       await recordAudit({
         actorEmail: user.email,
         action: "meeting.create",
         entityType: "meeting",
-        entityId: row?.id,
+        entityId: createdId,
         summary: title,
       });
     }
@@ -100,6 +104,11 @@ export async function saveMeeting(formData: FormData) {
   }
   revalidatePath("/admin/meetings");
   if (id) revalidatePath(path);
+  const back = createdId ? taskFormReturn(textValue(formData, "returnTo")) : null;
+  if (back && createdId) {
+    revalidatePath(back);
+    go(back, { meeting: createdId, notice: "created" });
+  }
   go("/admin/meetings", { notice: id ? "saved" : "created" });
 }
 

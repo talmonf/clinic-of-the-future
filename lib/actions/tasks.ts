@@ -5,20 +5,16 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { recordAudit } from "@/lib/audit";
 import { getDb, isDbUnavailable } from "@/lib/db";
-import { tasks } from "@/lib/db/schema";
-import { textValue } from "@/lib/format";
+import { contacts, tasks } from "@/lib/db/schema";
+import { isoDay, textValue } from "@/lib/format";
 import { go, rethrow } from "@/lib/go";
-import { isTaskStatus, optionalId } from "@/lib/options";
+import { isDocumentAction, isTaskPriority, isTaskStatus, optionalId } from "@/lib/options";
 import { requireUser } from "@/lib/session";
 
 function bail(path: string, error: unknown): never {
   rethrow(error);
   if (isDbUnavailable(error)) go(path, { error: "unavailable" });
   go(path, { error: "generic" });
-}
-
-function day(value: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 
 function meetingReturn(value: string) {
@@ -33,19 +29,39 @@ export async function saveTask(formData: FormData) {
   const path = id ? `/admin/tasks/${id}` : (returnTo ?? "/admin/tasks/new");
   const title = textValue(formData, "title");
   const status = textValue(formData, "status") || "open";
+  const priority = textValue(formData, "priority");
+  const documentId = optionalId(textValue(formData, "documentId"));
+  const documentAction = textValue(formData, "documentAction");
   if (!title || !isTaskStatus(status)) go(path, { error: "invalid" });
-  const values = {
-    title,
-    details: textValue(formData, "details"),
-    status,
-    ownerName: textValue(formData, "ownerName"),
-    dueOn: day(textValue(formData, "dueOn")),
-    documentId: optionalId(textValue(formData, "documentId")),
-    meetingId: optionalId(textValue(formData, "meetingId")),
-    updatedAt: new Date(),
-  };
+  if (priority && !isTaskPriority(priority)) go(path, { error: "invalid" });
+  if (documentAction && !isDocumentAction(documentAction)) go(path, { error: "invalid" });
+  if (documentId && !documentAction) go(path, { error: "invalid" });
+  const assigneeContactId = optionalId(textValue(formData, "assigneeContactId"));
   try {
     const db = getDb();
+    let ownerName = "";
+    if (assigneeContactId) {
+      const [contact] = await db
+        .select({ name: contacts.name })
+        .from(contacts)
+        .where(eq(contacts.id, assigneeContactId))
+        .limit(1);
+      if (!contact) go(path, { error: "invalid" });
+      ownerName = contact.name;
+    }
+    const values = {
+      title,
+      details: textValue(formData, "details"),
+      status,
+      ownerName,
+      assigneeContactId,
+      dueOn: isoDay(textValue(formData, "dueOn")),
+      priority: isTaskPriority(priority) ? priority : null,
+      documentAction: documentId && isDocumentAction(documentAction) ? documentAction : null,
+      documentId,
+      meetingId: optionalId(textValue(formData, "meetingId")),
+      updatedAt: new Date(),
+    };
     if (id) {
       await db.update(tasks).set(values).where(eq(tasks.id, id));
       await recordAudit({
@@ -56,7 +72,10 @@ export async function saveTask(formData: FormData) {
         summary: title,
       });
     } else {
-      const [row] = await db.insert(tasks).values(values).returning({ id: tasks.id });
+      const [row] = await db
+        .insert(tasks)
+        .values({ ...values, createdBy: user.email, createdByName: user.name })
+        .returning({ id: tasks.id });
       await recordAudit({
         actorEmail: user.email,
         action: "task.create",

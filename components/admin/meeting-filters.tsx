@@ -28,7 +28,7 @@ export function MeetingFilters({
       filtering={filtering}
       clearHref={clearHref}
       preserve={
-        query.sort !== "created" || query.dir !== "desc" ? (
+        query.sort !== "when" || query.dir !== "desc" ? (
           <>
             <input type="hidden" name="sort" value={query.sort} />
             <input type="hidden" name="dir" value={query.dir} />

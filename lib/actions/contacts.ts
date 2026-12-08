@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { recordAudit } from "@/lib/audit";
 import {
   channelsFromForm,
+  birthdayFromDisplay,
   isBirthdayValue,
   isContactEmail,
   isGoogleResourceName,
@@ -56,11 +57,11 @@ export async function saveContact(formData: FormData) {
   const name = textValue(formData, "name");
   const category = textValue(formData, "category");
   const contactStatus = textValue(formData, "contactStatus");
-  const birthday = textValue(formData, "birthday");
+  const birthday = birthdayFromDisplay(textValue(formData, "birthday"));
   const googleResourceName = textValue(formData, "googleResourceName");
   const validGoogleId = isGoogleResourceName(googleResourceName) ? googleResourceName : null;
   if (googleResourceName && !validGoogleId) go(path, { error: "invalid" });
-  if (!name || !isContactCategory(category) || !isContactStatus(contactStatus) || !isBirthdayValue(birthday)) {
+  if (birthday === null || !name || !isContactCategory(category) || !isContactStatus(contactStatus) || !isBirthdayValue(birthday)) {
     go(path, { error: "invalid" });
   }
   const channels = channelsFromForm(formData);

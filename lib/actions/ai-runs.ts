@@ -162,14 +162,34 @@ export async function applyRun(formData: FormData) {
     } else if (agent.slug === "suggest-next-actions") {
       const parsed = parseTaskList(run.output);
       if (!parsed?.length) go(path, { error: "json_tasks" });
+      const people = await db.select({ id: contacts.id, name: contacts.name }).from(contacts);
+      const contactByName = new Map<string, string>();
+      const ambiguous = new Set<string>();
+      for (const person of people) {
+        const key = person.name.trim().toLowerCase();
+        if (!key || ambiguous.has(key)) continue;
+        if (contactByName.has(key)) {
+          contactByName.delete(key);
+          ambiguous.add(key);
+          continue;
+        }
+        contactByName.set(key, person.id);
+      }
       await db.insert(tasks).values(
-        parsed.map((task) => ({
-          title: task.title,
-          details: task.details,
-          ownerName: task.owner,
-          documentId: run.targetType === "document" ? run.targetId : null,
-          meetingId: run.targetType === "meeting" ? run.targetId : null,
-        })),
+        parsed.map((task) => {
+          const assigneeContactId = contactByName.get(task.owner.trim().toLowerCase()) ?? null;
+          const contact = assigneeContactId ? people.find((person) => person.id === assigneeContactId) : undefined;
+          return {
+            title: task.title,
+            details: task.details,
+            ownerName: contact?.name ?? task.owner,
+            assigneeContactId,
+            documentId: run.targetType === "document" ? run.targetId : null,
+            meetingId: run.targetType === "meeting" ? run.targetId : null,
+            createdBy: user.email,
+            createdByName: user.name,
+          };
+        }),
       );
     } else {
       await db.insert(notes).values({

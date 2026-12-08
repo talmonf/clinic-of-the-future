@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { recordAudit } from "@/lib/audit";
 import { getDb, isDbUnavailable } from "@/lib/db";
 import { assumptions, decisions, risks } from "@/lib/db/schema";
-import { textValue } from "@/lib/format";
+import { isoDay, textValue } from "@/lib/format";
 import { go, rethrow } from "@/lib/go";
 import { optionalId } from "@/lib/options";
 import { requireUser } from "@/lib/session";
@@ -16,10 +16,6 @@ function bail(path: string, error: unknown): never {
   go(path, { error: "generic" });
 }
 
-function day(value: string) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
-}
-
 export async function saveDecision(formData: FormData) {
   const user = await requireUser();
   const id = optionalId(textValue(formData, "id"));
@@ -28,7 +24,7 @@ export async function saveDecision(formData: FormData) {
   const decision = textValue(formData, "decision");
   if (!subject || !decision) go(path, { error: "invalid" });
   const values = {
-    decidedOn: day(textValue(formData, "decidedOn")),
+    decidedOn: isoDay(textValue(formData, "decidedOn")),
     subject,
     decision,
     rationale: textValue(formData, "rationale"),

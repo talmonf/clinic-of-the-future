@@ -3,8 +3,12 @@ import { asc, desc, eq } from "drizzle-orm";
 import { TaskForm } from "@/components/admin/forms";
 import { BackLink, Flash, PageIntro } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
-import { documents, meetings, tasks } from "@/lib/db/schema";
+import { contacts, documents, meetings, tasks } from "@/lib/db/schema";
+import { one } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { meetingChoiceLabel } from "@/lib/meeting-label";
+import { documentActionName } from "@/lib/tasks-list";
+import { optionalId } from "@/lib/options";
 import { feedback, type SearchParams } from "@/lib/page";
 import { requireUser } from "@/lib/session";
 
@@ -17,6 +21,7 @@ export default async function TaskPage({
 }) {
   await requireUser();
   const { id } = await params;
+  const query = await searchParams;
   const flash = await feedback(searchParams);
   const db = getDb();
   const [row] = await db.select().from(tasks).where(eq(tasks.id, id)).limit(1);
@@ -28,23 +33,47 @@ export default async function TaskPage({
       </div>
     );
   }
-  const [docs, meetingRows] = await Promise.all([
+  const [docs, meetingRows, people] = await Promise.all([
     db.select({ id: documents.id, number: documents.number, title: documents.title }).from(documents).orderBy(asc(documents.number)),
-    db.select({ id: meetings.id, title: meetings.title }).from(meetings).orderBy(desc(meetings.createdAt)),
+    db
+      .select({ id: meetings.id, title: meetings.title, kind: meetings.kind, startsAt: meetings.startsAt })
+      .from(meetings)
+      .orderBy(desc(meetings.createdAt)),
+    db.select({ id: contacts.id, name: contacts.name }).from(contacts).orderBy(asc(contacts.name)),
   ]);
+  const pickedMeeting = optionalId(one(query.meeting) ?? "");
+  const meetingId = pickedMeeting ?? row.meetingId;
+  const meeting = meetingId ? meetingRows.find((item) => item.id === meetingId) : undefined;
+  const document = row.documentId ? docs.find((item) => item.id === row.documentId) : undefined;
+  const action = documentActionName(row.documentAction);
   return (
     <div className="max-w-2xl">
       <BackLink href="/admin/tasks" />
       <PageIntro title={row.title} />
       <Flash {...flash} />
-      {row.meetingId ? (
-        <p className="mb-4 text-sm">
-          <Link className="text-olive underline" href={`/admin/meetings/${row.meetingId}`}>
-            {t.admin.meeting}: {meetingRows.find((meeting) => meeting.id === row.meetingId)?.title ?? t.admin.open}
+      {document ? (
+        <p className="mb-2 text-sm">
+          <Link className="text-olive underline" href={`/admin/documents/${document.id}`}>
+            {t.admin.document}: {action ? `${action} · ` : ""}
+            {document.title}
           </Link>
         </p>
       ) : null}
-      <TaskForm row={row} docs={docs} meetings={meetingRows} />
+      {meeting ? (
+        <p className="mb-4 text-sm">
+          <Link className="text-olive underline" href={`/admin/meetings/${meeting.id}`}>
+            {t.admin.meetingKind}: {meetingChoiceLabel(meeting)}
+          </Link>
+        </p>
+      ) : null}
+      <TaskForm
+        row={{ ...row, meetingId }}
+        docs={docs}
+        meetings={meetingRows}
+        contacts={people}
+        addedBy={row.createdByName || row.createdBy || ""}
+        returnTo={`/admin/tasks/${row.id}`}
+      />
     </div>
   );
 }

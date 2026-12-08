@@ -2,25 +2,70 @@ export function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
+function jerusalemParts(value: Date) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jerusalem",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(value);
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+  return {
+    day: get("day"),
+    month: get("month"),
+    year: get("year"),
+    hour: get("hour") === "24" ? "00" : get("hour"),
+    minute: get("minute"),
+  };
+}
+
+/** dd/mm/yyyy HH:mm in Asia/Jerusalem. */
 export function formatWhen(value: Date | string | null | undefined) {
   if (!value) return "—";
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("he-IL", {
-    timeZone: "Asia/Jerusalem",
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  const parts = jerusalemParts(date);
+  return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`;
 }
 
+/** dd/mm/yyyy for a calendar date stored as YYYY-MM-DD. */
 export function formatDay(value: string | null | undefined) {
   if (!value) return "—";
-  const [year, month, day] = value.split("-").map(Number);
-  if (!year || !month || !day) return value;
-  return new Intl.DateTimeFormat("he-IL", {
-    timeZone: "UTC",
-    dateStyle: "medium",
-  }).format(new Date(Date.UTC(year, month - 1, day)));
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (!match) return value;
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+/** dd/mm/yyyy for a timestamp, in Asia/Jerusalem. */
+export function formatDate(value: Date | string | null | undefined) {
+  if (!value) return "—";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const parts = jerusalemParts(date);
+  return `${parts.day}/${parts.month}/${parts.year}`;
+}
+
+/** HH:mm for a timestamp, in Asia/Jerusalem. */
+export function formatClock(value: Date | string | null | undefined) {
+  if (!value) return "—";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const parts = jerusalemParts(date);
+  return `${parts.hour}:${parts.minute}`;
+}
+
+/** YYYY-MM-DD from an ISO date or from dd/mm/yyyy. Null when the text is not a date. */
+export function isoDay(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const display = normalizeMeetingDate(trimmed);
+  if (!display) return null;
+  const [day, month, year] = display.split("/");
+  return `${year}-${month}-${day}`;
 }
 
 export function toJerusalemInput(value: Date | string | null | undefined) {
@@ -75,7 +120,7 @@ export function normalizeMeetingDate(raw: string) {
   const value = raw.trim();
   if (!value) return "";
   const digits = /^\d{8}$/.test(value) ? `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4)}` : value;
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(digits);
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(digits);
   if (!match) return null;
   const day = Number(match[1]);
   const month = Number(match[2]);

@@ -21,7 +21,7 @@ export default async function MeetingPage({
   params: Promise<{ id: string }>;
   searchParams: SearchParams;
 }) {
-  await requireUser();
+  const user = await requireUser();
   const { id } = await params;
   const flash = await feedback(searchParams);
   const db = getDb();
@@ -141,7 +141,7 @@ export default async function MeetingPage({
             ))}
           </ul>
         ) : null}
-        <MeetingTaskForm meetingId={row.id} />
+        <MeetingTaskForm meetingId={row.id} docs={docs} contacts={people} addedBy={user.name} />
       </section>
       <AgentPanel targetType="meeting" targetId={row.id} agents={agents} runs={runs} draftLocked={false} />
       <NotesPanel back={`/admin/meetings/${row.id}`} hidden={{ meetingId: row.id }} rows={noteRows} />

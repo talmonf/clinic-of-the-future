@@ -20,7 +20,9 @@ export const documentStatus = pgEnum("document_status", [
   "pending_approval",
   "approved",
 ]);
-export const taskStatus = pgEnum("task_status", ["open", "done"]);
+export const taskStatus = pgEnum("task_status", ["open", "in_progress", "done"]);
+export const taskPriority = pgEnum("task_priority", ["low", "medium", "high"]);
+export const documentAction = pgEnum("document_action", ["write", "update"]);
 export const contactCategory = pgEnum("contact_category", [
   "partner",
   "professional",
@@ -54,6 +56,7 @@ export const appointmentKind = pgEnum("appointment_kind", [
   "vendor",
   "other",
 ]);
+export const meetingKind = pgEnum("meeting_kind", ["work", "advisor", "site_visit", "vendor", "other"]);
 export const aiTargetType = pgEnum("ai_target_type", ["document", "meeting"]);
 
 export const users = pgTable("users", {
@@ -173,6 +176,7 @@ export const meetings = pgTable("meetings", {
   id: uuid("id").primaryKey().defaultRandom(),
   title: text("title").notNull(),
   startsAt: timestamp("starts_at", { withTimezone: true }),
+  kind: meetingKind("kind"),
   documentId: uuid("document_id").references(() => documents.id, { onDelete: "set null" }),
   agenda: text("agenda").notNull().default(""),
   prepQuestions: text("prep_questions").notNull().default(""),
@@ -280,9 +284,14 @@ export const tasks = pgTable("tasks", {
   details: text("details").notNull().default(""),
   status: taskStatus("status").notNull().default("open"),
   ownerName: text("owner_name").notNull().default(""),
+  assigneeContactId: uuid("assignee_contact_id").references(() => contacts.id, { onDelete: "set null" }),
   dueOn: date("due_on"),
+  priority: taskPriority("priority"),
+  documentAction: documentAction("document_action"),
   documentId: uuid("document_id").references(() => documents.id, { onDelete: "set null" }),
   meetingId: uuid("meeting_id").references(() => meetings.id, { onDelete: "set null" }),
+  createdBy: text("created_by"),
+  createdByName: text("created_by_name").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -4,8 +4,9 @@ import { MeetingFilters } from "@/components/admin/meeting-filters";
 import { CreateLink, Flash, ListHeader } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
 import { contacts, meetingAttendees, meetings } from "@/lib/db/schema";
-import { formatWhen, meetingOtherNames } from "@/lib/format";
+import { formatClock, formatDate, formatWhen, meetingOtherNames } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { meetingKindLabel } from "@/lib/meeting-label";
 import {
   applyMeetingList,
   meetingListHref,
@@ -16,14 +17,17 @@ import { feedback, type SearchParams } from "@/lib/page";
 import { requireUser } from "@/lib/session";
 
 const columns: { key: MeetingSort; label: string }[] = [
+  { key: "when", label: t.admin.date },
+  { key: "time", label: t.admin.time },
   { key: "subject", label: t.admin.subject },
+  { key: "kind", label: t.admin.meetingKind },
   { key: "attendees", label: t.admin.attendees },
   { key: "created", label: t.admin.createdOn },
   { key: "updated", label: t.admin.updatedOn },
 ];
 
 function nextDir(column: MeetingSort, sort: MeetingSort, dir: "asc" | "desc") {
-  if (sort !== column) return column === "subject" || column === "attendees" ? "asc" : "desc";
+  if (sort !== column) return column === "subject" || column === "attendees" || column === "kind" ? "asc" : "desc";
   return dir === "asc" ? "desc" : "asc";
 }
 
@@ -38,6 +42,8 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Sea
       .select({
         id: meetings.id,
         title: meetings.title,
+        kind: meetings.kind,
+        startsAt: meetings.startsAt,
         summary: meetings.summary,
         detailedSummary: meetings.detailedSummary,
         createdAt: meetings.createdAt,
@@ -73,6 +79,8 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Sea
       return {
         id: row.id,
         title: row.title,
+        kind: row.kind,
+        startsAt: row.startsAt,
         summary: row.summary,
         detailedSummary: row.detailedSummary,
         createdAt: row.createdAt,
@@ -89,7 +97,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Sea
       <Flash {...flash} />
       <MeetingFilters query={query} people={people} />
       <div className="overflow-x-auto rounded-lg border border-line bg-card">
-        <table className="w-full min-w-[44rem] border-collapse text-sm">
+        <table className="w-full min-w-[64rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-line text-muted">
               {columns.map((column) => {
@@ -113,8 +121,23 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Sea
               return (
                 <tr key={row.id} className="group border-t border-line">
                   <td>
+                    <Link href={href} className="block px-4 py-3 whitespace-nowrap group-hover:bg-paper">
+                      {row.startsAt ? formatDate(row.startsAt) : t.admin.unscheduled}
+                    </Link>
+                  </td>
+                  <td>
+                    <Link href={href} className="block px-4 py-3 whitespace-nowrap group-hover:bg-paper">
+                      {row.startsAt ? formatClock(row.startsAt) : "—"}
+                    </Link>
+                  </td>
+                  <td>
                     <Link href={href} className="block px-4 py-3 group-hover:bg-paper">
                       {row.title}
+                    </Link>
+                  </td>
+                  <td>
+                    <Link href={href} className="block px-4 py-3 group-hover:bg-paper">
+                      {meetingKindLabel(row.kind) || "—"}
                     </Link>
                   </td>
                   <td>

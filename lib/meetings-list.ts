@@ -1,7 +1,9 @@
 import { isoDate, jerusalemDayStart, withinDayRange } from "@/lib/day-range";
 import { one } from "@/lib/format";
+import { compareTime } from "@/lib/list-query";
+import { meetingKindLabel } from "@/lib/meeting-label";
 
-export const meetingSorts = ["created", "updated", "subject", "attendees"] as const;
+export const meetingSorts = ["when", "time", "created", "updated", "subject", "kind", "attendees"] as const;
 export type MeetingSort = (typeof meetingSorts)[number];
 export type MeetingSortDir = "asc" | "desc";
 
@@ -10,6 +12,8 @@ export type MeetingListRow = {
   title: string;
   summary: string;
   detailedSummary: string;
+  kind: string | null;
+  startsAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
   attendees: string;
@@ -33,7 +37,7 @@ export function meetingListQuery(params: Record<string, string | string[] | unde
   const sort = one(params.sort);
   const dir = one(params.dir);
   return {
-    sort: meetingSorts.includes(sort as MeetingSort) ? (sort as MeetingSort) : "created",
+    sort: meetingSorts.includes(sort as MeetingSort) ? (sort as MeetingSort) : "when",
     dir: dir === "asc" || dir === "desc" ? dir : "desc",
     createdFrom: isoDate(one(params.createdFrom)),
     createdTo: isoDate(one(params.createdTo)),
@@ -60,9 +64,13 @@ export function applyMeetingList(rows: MeetingListRow[], query: MeetingListQuery
       const key = query.sort === "created" ? "createdAt" : "updatedAt";
       return (left[key].getTime() - right[key].getTime()) * factor;
     }
-    const leftText = query.sort === "subject" ? left.title : left.attendees;
-    const rightText = query.sort === "subject" ? right.title : right.attendees;
-    return leftText.localeCompare(rightText, "he") * factor;
+    if (query.sort === "when" || query.sort === "time") return compareTime(left.startsAt, right.startsAt, query.dir);
+    const text = (row: MeetingListRow) => {
+      if (query.sort === "attendees") return row.attendees;
+      if (query.sort === "kind") return meetingKindLabel(row.kind);
+      return row.title;
+    };
+    return text(left).localeCompare(text(right), "he") * factor;
   });
   return filtered;
 }
@@ -70,7 +78,7 @@ export function applyMeetingList(rows: MeetingListRow[], query: MeetingListQuery
 export function meetingListHref(query: MeetingListQuery, patch: Partial<MeetingListQuery> = {}) {
   const next = { ...query, ...patch };
   const params = new URLSearchParams();
-  if (next.sort !== "created" || next.dir !== "desc") {
+  if (next.sort !== "when" || next.dir !== "desc") {
     params.set("sort", next.sort);
     params.set("dir", next.dir);
   }

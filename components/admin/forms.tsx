@@ -1,21 +1,25 @@
+import Link from "next/link";
 import { saveAssumption, saveDecision, saveRisk } from "@/lib/actions/logs";
 import { saveAppointment } from "@/lib/actions/appointments";
 import { saveContact } from "@/lib/actions/contacts";
 import { saveMeeting, importTranscript } from "@/lib/actions/meetings";
 import { saveTask } from "@/lib/actions/tasks";
 import { saveAgent } from "@/lib/actions/agents";
+import { DayField } from "@/components/admin/day-field";
 import { MeetingAttendees, MeetingWhenFields } from "@/components/admin/meeting-fields";
-import { splitJerusalemWhen, toJerusalemInput } from "@/lib/format";
+import { splitJerusalemWhen } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { appointmentKinds, contactCategories, contactStatuses, taskStatuses } from "@/lib/options";
+import { meetingChoiceLabel } from "@/lib/meeting-label";
+import { appointmentKinds, contactCategories, contactStatuses, documentActions, meetingKinds, taskPriorities, taskStatuses } from "@/lib/options";
 import { SubmitButton } from "@/components/submit-button";
 import { FileButton } from "@/components/admin/file-button";
 import { ChannelGroup } from "@/components/admin/contact-channels";
 import { Field, LevelInput, inputClass } from "@/components/admin/ui";
-import { addressLabels, emailLabels, phoneLabels, urlLabels, type ContactFormValues } from "@/lib/contact-details";
+import { addressLabels, birthdayToDisplay, emailLabels, phoneLabels, urlLabels, type ContactFormValues } from "@/lib/contact-details";
 
 type DocOption = { id: string; number: number | null; title: string };
 type Named = { id: string; title: string };
+type MeetingOption = Named & { kind?: string | null; startsAt?: Date | null };
 
 function docLabel(doc: DocOption) {
   return `${doc.number ? String(doc.number).padStart(2, "0") + " · " : ""}${doc.title}`;
@@ -34,13 +38,79 @@ function DocSelect({ docs, selected }: { docs: DocOption[]; selected?: string | 
   );
 }
 
-function MeetingSelect({ meetings, selected }: { meetings: Named[]; selected?: string | null }) {
+function MeetingSelect({ meetings, selected }: { meetings: MeetingOption[]; selected?: string | null }) {
   return (
     <select name="meetingId" defaultValue={selected ?? ""} className={inputClass}>
       <option value="">{t.admin.none}</option>
       {meetings.map((meeting) => (
         <option key={meeting.id} value={meeting.id}>
-          {meeting.title}
+          {meetingChoiceLabel(meeting)}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function AssigneeSelect({
+  contacts,
+  selected,
+  unmatchedName,
+}: {
+  contacts: { id: string; name: string }[];
+  selected?: string | null;
+  unmatchedName?: string;
+}) {
+  return (
+    <>
+      <select name="assigneeContactId" defaultValue={selected ?? ""} className={inputClass}>
+        <option value="">{t.admin.none}</option>
+        {contacts.map((contact) => (
+          <option key={contact.id} value={contact.id}>
+            {contact.name}
+          </option>
+        ))}
+      </select>
+      {!selected && unmatchedName ? (
+        <span className="mt-1 block text-sm text-muted">
+          {t.admin.assigneeNotContact}: {unmatchedName}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function StatusSelect({ selected }: { selected?: string | null }) {
+  return (
+    <select name="status" defaultValue={selected ?? "open"} className={inputClass}>
+      {taskStatuses.map((status) => (
+        <option key={status} value={status}>
+          {t.taskStatus[status]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function PrioritySelect({ selected }: { selected?: string | null }) {
+  return (
+    <select name="priority" defaultValue={selected ?? ""} className={inputClass}>
+      <option value="">{t.admin.none}</option>
+      {taskPriorities.map((priority) => (
+        <option key={priority} value={priority}>
+          {t.taskPriority[priority]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function DocumentActionSelect({ selected }: { selected?: string | null }) {
+  return (
+    <select name="documentAction" defaultValue={selected ?? ""} className={inputClass}>
+      <option value="">{t.admin.none}</option>
+      {documentActions.map((action) => (
+        <option key={action} value={action}>
+          {t.documentAction[action]}
         </option>
       ))}
     </select>
@@ -72,7 +142,7 @@ export function DecisionForm({
     <form action={saveDecision} className="grid gap-4">
       {decision ? <input type="hidden" name="id" value={decision.id} /> : null}
       <Field label={t.admin.date}>
-        <input name="decidedOn" type="date" defaultValue={decision?.decidedOn ?? ""} className={inputClass} />
+        <DayField name="decidedOn" defaultValue={decision?.decidedOn} />
       </Field>
       <Field label={t.admin.subject}>
         <input name="subject" required defaultValue={decision?.subject ?? ""} className={inputClass} />
@@ -193,11 +263,13 @@ export function MeetingForm({
   docs,
   contacts,
   attendeeIds = [],
+  returnTo,
 }: {
   row?: {
     id: string;
     title: string;
     startsAt: Date | null;
+    kind: string | null;
     documentId: string | null;
     agenda: string;
     prepQuestions: string;
@@ -212,16 +284,31 @@ export function MeetingForm({
   docs: DocOption[];
   contacts: { id: string; name: string }[];
   attendeeIds?: string[];
+  returnTo?: string;
 }) {
   const when = splitJerusalemWhen(row?.startsAt);
   return (
     <form action={saveMeeting} className="grid gap-4">
       {row ? <input type="hidden" name="id" value={row.id} /> : null}
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       {!row ? <p className="text-sm leading-6 text-muted">{t.admin.meetingAfterCreate}</p> : null}
       <details open className={sectionClass}>
         <summary className="cursor-pointer">{t.admin.basic}</summary>
         <div className="mt-4 grid gap-4">
           <MeetingWhenFields date={when.date} time={when.time} />
+          <Field label={t.admin.meetingKind}>
+            <select name="kind" defaultValue={row ? (row.kind ?? "") : "work"} className={inputClass}>
+              {row && !row.kind ? <option value="">{t.admin.none}</option> : null}
+              {meetingKinds.map((kind) => (
+                <option key={kind} value={kind}>
+                  {t.meetingKind[kind]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={t.admin.purpose}>
+            <textarea name="agenda" defaultValue={row?.agenda ?? ""} className={inputClass} />
+          </Field>
           <MeetingAttendees contacts={contacts} selectedIds={attendeeIds} other={row?.attendeesOther ?? ""} />
           <Field label={t.admin.subject}>
             <input name="title" required defaultValue={row?.title ?? ""} className={inputClass} />
@@ -243,7 +330,6 @@ export function MeetingForm({
           <Field label={t.admin.transcript}>
             <textarea name="transcript" defaultValue={row?.transcript ?? ""} className={`${inputClass} min-h-40`} />
           </Field>
-          <input type="hidden" name="agenda" value={row?.agenda ?? ""} />
           <input type="hidden" name="prepQuestions" value={row?.prepQuestions ?? ""} />
           <input type="hidden" name="discussion" value={row?.discussion ?? ""} />
           <input type="hidden" name="clarifications" value={row?.clarifications ?? ""} />
@@ -299,12 +385,28 @@ export function AppointmentForm({
           ))}
         </select>
       </Field>
-      <Field label={t.admin.when}>
-        <input name="startsAt" type="datetime-local" defaultValue={toJerusalemInput(row?.startsAt)} className={inputClass} />
-      </Field>
-      <Field label={t.admin.ends}>
-        <input name="endsAt" type="datetime-local" defaultValue={toJerusalemInput(row?.endsAt)} className={inputClass} />
-      </Field>
+      <div>
+        <p className="text-sm text-muted">{t.admin.when}</p>
+        <div className="mt-1">
+          <MeetingWhenFields
+            date={splitJerusalemWhen(row?.startsAt).date}
+            time={splitJerusalemWhen(row?.startsAt).time}
+            dateName="startsDate"
+            timeName="startsTime"
+          />
+        </div>
+      </div>
+      <div>
+        <p className="text-sm text-muted">{t.admin.ends}</p>
+        <div className="mt-1">
+          <MeetingWhenFields
+            date={splitJerusalemWhen(row?.endsAt).date}
+            time={splitJerusalemWhen(row?.endsAt).time}
+            dateName="endsDate"
+            timeName="endsTime"
+          />
+        </div>
+      </div>
       <Field label={t.admin.withWhom}>
         <input name="withWhom" defaultValue={row?.withWhom ?? ""} className={inputClass} />
       </Field>
@@ -463,8 +565,8 @@ export function ContactForm({ row }: { row?: ContactFormValues }) {
         <Field label={t.admin.birthday}>
           <input
             name="birthday"
-            defaultValue={row?.birthday ?? ""}
-            placeholder="YYYY-MM-DD"
+            defaultValue={birthdayToDisplay(row?.birthday ?? "")}
+            placeholder="dd/mm/yyyy"
             dir="ltr"
             className={inputClass}
           />
@@ -530,6 +632,9 @@ export function TaskForm({
   docs,
   meetings,
   preset,
+  contacts,
+  addedBy,
+  returnTo,
 }: {
   row?: {
     id: string;
@@ -537,14 +642,21 @@ export function TaskForm({
     details: string;
     status: string;
     ownerName: string;
+    assigneeContactId: string | null;
     dueOn: string | null;
+    priority: string | null;
+    documentAction: string | null;
     documentId: string | null;
     meetingId: string | null;
   };
   docs: DocOption[];
-  meetings: Named[];
+  meetings: MeetingOption[];
   preset?: { meetingId?: string | null; documentId?: string | null };
+  contacts: { id: string; name: string }[];
+  addedBy: string;
+  returnTo: string;
 }) {
+  const newMeetingHref = `/admin/meetings/new?returnTo=${encodeURIComponent(returnTo)}`;
   return (
     <form action={saveTask} className="grid gap-4">
       {row ? <input type="hidden" name="id" value={row.id} /> : null}
@@ -555,48 +667,82 @@ export function TaskForm({
         <textarea name="details" defaultValue={row?.details ?? ""} className={inputClass} />
       </Field>
       <Field label={t.admin.status}>
-        <select name="status" defaultValue={row?.status ?? "open"} className={inputClass}>
-          {taskStatuses.map((status) => (
-            <option key={status} value={status}>
-              {t.taskStatus[status]}
-            </option>
-          ))}
-        </select>
+        <StatusSelect selected={row?.status} />
       </Field>
-      <Field label={t.admin.owner}>
-        <input name="ownerName" defaultValue={row?.ownerName ?? ""} className={inputClass} />
+      <Field label={t.admin.assignee}>
+        <AssigneeSelect
+          contacts={contacts}
+          selected={row?.assigneeContactId}
+          unmatchedName={row?.ownerName}
+        />
+      </Field>
+      <p className="text-sm text-muted">
+        {t.admin.addedBy}: {addedBy || "—"}
+      </p>
+      <Field label={t.admin.priority}>
+        <PrioritySelect selected={row?.priority} />
       </Field>
       <Field label={t.admin.due}>
-        <input name="dueOn" type="date" defaultValue={row?.dueOn ?? ""} className={inputClass} />
+        <DayField name="dueOn" defaultValue={row?.dueOn} />
       </Field>
       <Field label={t.admin.document}>
         <DocSelect docs={docs} selected={row?.documentId ?? preset?.documentId} />
       </Field>
-      <Field label={t.admin.meeting}>
+      <Field label={t.admin.writeOrUpdate}>
+        <DocumentActionSelect selected={row?.documentAction} />
+      </Field>
+      <Field label={t.admin.meetingKind}>
         <MeetingSelect meetings={meetings} selected={row?.meetingId ?? preset?.meetingId} />
       </Field>
+      <Link href={newMeetingHref} className="text-sm text-olive underline-offset-4 hover:underline">
+        {t.admin.newMeeting}
+      </Link>
       <SubmitButton>{row ? t.admin.save : t.admin.create}</SubmitButton>
     </form>
   );
 }
 
-export function MeetingTaskForm({ meetingId }: { meetingId: string }) {
+export function MeetingTaskForm({
+  meetingId,
+  docs,
+  contacts,
+  addedBy,
+}: {
+  meetingId: string;
+  docs: DocOption[];
+  contacts: { id: string; name: string }[];
+  addedBy: string;
+}) {
   return (
     <form action={saveTask} className="mt-4 grid gap-4">
       <input type="hidden" name="meetingId" value={meetingId} />
       <input type="hidden" name="returnTo" value={`/admin/meetings/${meetingId}`} />
-      <input type="hidden" name="status" value="open" />
       <Field label={t.admin.title}>
         <input name="title" required className={inputClass} />
       </Field>
       <Field label={t.admin.details}>
         <textarea name="details" className={inputClass} />
       </Field>
-      <Field label={t.admin.owner}>
-        <input name="ownerName" className={inputClass} />
+      <Field label={t.admin.status}>
+        <StatusSelect />
+      </Field>
+      <Field label={t.admin.assignee}>
+        <AssigneeSelect contacts={contacts} />
+      </Field>
+      <p className="text-sm text-muted">
+        {t.admin.addedBy}: {addedBy || "—"}
+      </p>
+      <Field label={t.admin.priority}>
+        <PrioritySelect />
       </Field>
       <Field label={t.admin.due}>
-        <input name="dueOn" type="date" className={inputClass} />
+        <DayField name="dueOn" />
+      </Field>
+      <Field label={t.admin.document}>
+        <DocSelect docs={docs} />
+      </Field>
+      <Field label={t.admin.writeOrUpdate}>
+        <DocumentActionSelect />
       </Field>
       <SubmitButton>{t.admin.create}</SubmitButton>
     </form>

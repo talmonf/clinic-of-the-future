@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { recordAudit } from "@/lib/audit";
 import { getDb, isDbUnavailable } from "@/lib/db";
 import { appointments } from "@/lib/db/schema";
-import { fromJerusalemInput, textValue } from "@/lib/format";
+import { meetingStartsAt, textValue } from "@/lib/format";
 import { go, rethrow } from "@/lib/go";
 import { isAppointmentKind, optionalId } from "@/lib/options";
 import { requireUser } from "@/lib/session";
@@ -23,11 +23,9 @@ export async function saveAppointment(formData: FormData) {
   const title = textValue(formData, "title");
   const kind = textValue(formData, "kind");
   if (!title || !isAppointmentKind(kind)) go(path, { error: "invalid" });
-  const startsRaw = textValue(formData, "startsAt");
-  const endsRaw = textValue(formData, "endsAt");
-  const startsAt = startsRaw ? fromJerusalemInput(startsRaw) : null;
-  const endsAt = endsRaw ? fromJerusalemInput(endsRaw) : null;
-  if ((startsRaw && !startsAt) || (endsRaw && !endsAt)) go(path, { error: "invalid" });
+  const startsAt = meetingStartsAt(textValue(formData, "startsDate"), textValue(formData, "startsTime"));
+  const endsAt = meetingStartsAt(textValue(formData, "endsDate"), textValue(formData, "endsTime"));
+  if (startsAt === "invalid" || endsAt === "invalid") go(path, { error: "invalid" });
   const values = {
     title,
     kind,

@@ -38,7 +38,17 @@ function applyTime(value: string) {
   return normalizeMeetingTime(value) ?? value;
 }
 
-export function MeetingWhenFields({ date, time }: { date: string; time: string }) {
+export function MeetingWhenFields({
+  date,
+  time,
+  dateName = "meetingDate",
+  timeName = "meetingTime",
+}: {
+  date: string;
+  time: string;
+  dateName?: string;
+  timeName?: string;
+}) {
   const dateId = useId();
   const timeId = useId();
   const [dateValue, setDateValue] = useState(date);
@@ -71,11 +81,11 @@ export function MeetingWhenFields({ date, time }: { date: string; time: string }
         <div className="mt-1 flex items-stretch gap-2">
           <input
             id={dateId}
-            name="meetingDate"
+            name={dateName}
             value={dateValue}
             size={10}
             inputMode="numeric"
-            placeholder="DD/MM/YYYY"
+            placeholder="dd/mm/yyyy"
             dir="ltr"
             autoComplete="off"
             onChange={(event) => commitDate(event.target.value)}
@@ -119,7 +129,7 @@ export function MeetingWhenFields({ date, time }: { date: string; time: string }
         </label>
         <input
           id={timeId}
-          name="meetingTime"
+          name={timeName}
           value={timeValue}
           size={5}
           inputMode="numeric"

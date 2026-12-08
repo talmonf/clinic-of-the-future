@@ -76,7 +76,7 @@ export function FilterDate({
           value={value}
           size={10}
           inputMode="numeric"
-          placeholder="DD/MM/YYYY"
+          placeholder="dd/mm/yyyy"
           dir="ltr"
           autoComplete="off"
           aria-invalid={attempted && invalid}
