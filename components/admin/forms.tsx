@@ -339,17 +339,16 @@ export function MeetingForm({
         </div>
       </details>
       <div id={canReport ? "report" : undefined} className="scroll-mt-24 grid gap-3">
-        {canReport ? <p className="text-sm leading-6 text-muted">{t.admin.reportMeetingHelp}</p> : null}
-        <div className="flex flex-wrap gap-3">
-          <SubmitButton name="intent" value="save">
-            {row ? t.admin.save : t.admin.create}
-          </SubmitButton>
-          {canReport ? (
-            <SubmitButton name="intent" value="report">
-              {t.admin.saveReport}
-            </SubmitButton>
-          ) : null}
-        </div>
+        {canReport ? (
+          <>
+            <p className="text-sm leading-6 text-muted">{t.admin.reportMeetingHelp}</p>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="tookPlace" value="1" defaultChecked />
+              {t.admin.tookPlace}
+            </label>
+          </>
+        ) : null}
+        <SubmitButton>{row ? t.admin.save : t.admin.create}</SubmitButton>
       </div>
     </form>
   );

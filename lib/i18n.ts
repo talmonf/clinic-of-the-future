@@ -334,9 +334,8 @@ export const he = {
     plannedMeetings: "פגישות מתוכננות",
     pastMeetings: "פגישות שעברו",
     reportMeeting: "דיווח על הפגישה",
-    saveReport: "שמירת הדיווח",
-    reportMeetingHelp:
-      "לדיווח מוסיפים סיכום קצר, סיכום מפורט, תמלול, הקלטה וקבצים. שמירת הדיווח מעבירה את הפגישה לפגישות שעברו. שמירה רגילה לא מעבירה אותה.",
+    tookPlace: "הפגישה התקיימה",
+    reportMeetingHelp: "אפשר להוסיף סיכום, תמלול, הקלטה וקבצים. סימון שהפגישה התקיימה מעביר אותה לפגישות שעברו.",
     reschedule: "שינוי מועד",
     overdue: "באיחור",
     newMeeting: "פגישה חדשה",
@@ -693,9 +692,8 @@ export const en: typeof he = {
     plannedMeetings: "Planned meetings",
     pastMeetings: "Past meetings",
     reportMeeting: "Report details",
-    saveReport: "Save report",
-    reportMeetingHelp:
-      "Add a brief summary, a detailed summary, a transcript, a recording, and files, then save the report. Saving the report moves the meeting to past meetings. Ordinary save does not.",
+    tookPlace: "The meeting took place",
+    reportMeetingHelp: "You can add a summary, a transcript, a recording, and files. Checking that the meeting took place moves it to past meetings.",
     reschedule: "Reschedule",
     overdue: "Overdue",
     newMeeting: "New meeting",

@@ -40,8 +40,8 @@ export async function saveMeeting(formData: FormData) {
   if (!title || !isMeetingKind(kind)) go(path, { error: "invalid" });
   const startsAt = meetingStartsAt(textValue(formData, "meetingDate"), textValue(formData, "meetingTime"));
   if (startsAt === "invalid") go(path, { error: "invalid" });
-  const reporting = textValue(formData, "intent") === "report";
-  if (reporting && (!id || !startsAt || !meetingDateArrived(startsAt))) go(path, { error: "invalid" });
+  const tookPlace = textValue(formData, "tookPlace") === "1";
+  if (tookPlace && (!id || !startsAt || !meetingDateArrived(startsAt))) go(path, { error: "invalid" });
   const contactIds = [
     ...new Set(
       formData
@@ -83,12 +83,12 @@ export async function saveMeeting(formData: FormData) {
     if (id) {
       await db
         .update(meetings)
-        .set(reporting ? { ...values, reportedAt: new Date() } : values)
+        .set(tookPlace ? { ...values, reportedAt: new Date() } : values)
         .where(eq(meetings.id, id));
       await replaceAttendees(id);
       await recordAudit({
         actorEmail: user.email,
-        action: reporting ? "meeting.report" : "meeting.update",
+        action: tookPlace ? "meeting.report" : "meeting.update",
         entityType: "meeting",
         entityId: id,
         summary: title,
@@ -115,7 +115,7 @@ export async function saveMeeting(formData: FormData) {
     revalidatePath(back);
     go(back, { meeting: createdId, notice: "created" });
   }
-  go("/admin/meetings", { notice: reporting ? "reported" : id ? "saved" : "created" });
+  go("/admin/meetings", { notice: tookPlace ? "reported" : id ? "saved" : "created" });
 }
 
 export async function rescheduleMeeting(formData: FormData) {
