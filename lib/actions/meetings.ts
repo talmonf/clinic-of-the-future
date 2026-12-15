@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { recordAudit } from "@/lib/audit";
 import { getDb, isDbUnavailable } from "@/lib/db";
 import { contacts, meetingAttendees, meetings } from "@/lib/db/schema";
+import { meetingDateArrived } from "@/lib/day-range";
 import { joinMeetingOtherNames, meetingStartsAt, textValue } from "@/lib/format";
 import { go, rethrow } from "@/lib/go";
 import { isMeetingKind, optionalId, taskFormReturn } from "@/lib/options";
@@ -39,6 +40,8 @@ export async function saveMeeting(formData: FormData) {
   if (!title || !isMeetingKind(kind)) go(path, { error: "invalid" });
   const startsAt = meetingStartsAt(textValue(formData, "meetingDate"), textValue(formData, "meetingTime"));
   if (startsAt === "invalid") go(path, { error: "invalid" });
+  const reporting = textValue(formData, "intent") === "report";
+  if (reporting && (!id || !startsAt || !meetingDateArrived(startsAt))) go(path, { error: "invalid" });
   const contactIds = [
     ...new Set(
       formData
@@ -78,11 +81,14 @@ export async function saveMeeting(formData: FormData) {
       }
     };
     if (id) {
-      await db.update(meetings).set(values).where(eq(meetings.id, id));
+      await db
+        .update(meetings)
+        .set(reporting ? { ...values, reportedAt: new Date() } : values)
+        .where(eq(meetings.id, id));
       await replaceAttendees(id);
       await recordAudit({
         actorEmail: user.email,
-        action: "meeting.update",
+        action: reporting ? "meeting.report" : "meeting.update",
         entityType: "meeting",
         entityId: id,
         summary: title,
@@ -109,7 +115,39 @@ export async function saveMeeting(formData: FormData) {
     revalidatePath(back);
     go(back, { meeting: createdId, notice: "created" });
   }
-  go("/admin/meetings", { notice: id ? "saved" : "created" });
+  go("/admin/meetings", { notice: reporting ? "reported" : id ? "saved" : "created" });
+}
+
+export async function rescheduleMeeting(formData: FormData) {
+  const user = await requireUser();
+  const id = optionalId(textValue(formData, "id"));
+  const path = "/admin/meetings";
+  if (!id) go(path, { error: "invalid" });
+  const startsAt = meetingStartsAt(textValue(formData, "meetingDate"), textValue(formData, "meetingTime"));
+  if (!startsAt || startsAt === "invalid") go(path, { error: "invalid" });
+  try {
+    const db = getDb();
+    const [meeting] = await db
+      .select({ id: meetings.id, title: meetings.title, reportedAt: meetings.reportedAt })
+      .from(meetings)
+      .where(eq(meetings.id, id))
+      .limit(1);
+    if (!meeting) go(path, { error: "not_found" });
+    if (meeting.reportedAt) go(path, { error: "invalid" });
+    await db.update(meetings).set({ startsAt, updatedAt: new Date() }).where(eq(meetings.id, id));
+    await recordAudit({
+      actorEmail: user.email,
+      action: "meeting.reschedule",
+      entityType: "meeting",
+      entityId: id,
+      summary: meeting.title,
+    });
+  } catch (error) {
+    bail(path, error);
+  }
+  revalidatePath(path);
+  revalidatePath(`/admin/meetings/${id}`);
+  go(path, { notice: "rescheduled" });
 }
 
 function wholeBytes(value: string) {

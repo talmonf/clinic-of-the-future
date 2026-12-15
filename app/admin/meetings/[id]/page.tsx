@@ -6,6 +6,7 @@ import { MeetingFilesPanel } from "@/components/admin/meeting-files-panel";
 import { NotesPanel } from "@/components/admin/notes-panel";
 import { RecordingPanel } from "@/components/admin/recording-panel";
 import { BackLink, Flash, PageIntro, sectionTitleClass } from "@/components/admin/ui";
+import { meetingDateArrived } from "@/lib/day-range";
 import { getDb } from "@/lib/db";
 import { aiAgents, aiRuns, contacts, documents, meetingAttendees, meetingFiles, meetings, notes, tasks } from "@/lib/db/schema";
 import { formatDay } from "@/lib/format";
@@ -105,7 +106,13 @@ export default async function MeetingPage({
           {t.nav.tasks}
         </Link>
       </p>
-      <MeetingForm row={row} docs={docs} contacts={people} attendeeIds={attendeeRows.map((person) => person.contactId)} />
+      <MeetingForm
+        row={row}
+        docs={docs}
+        contacts={people}
+        attendeeIds={attendeeRows.map((person) => person.contactId)}
+        canReport={!row.reportedAt && meetingDateArrived(row.startsAt)}
+      />
       <TranscriptImport meetingId={row.id} />
       <RecordingPanel
         meetingId={row.id}

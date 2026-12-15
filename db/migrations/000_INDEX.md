@@ -10,6 +10,7 @@ Dates in brackets are the day you **applied** the script on Neon. Leave the box 
 
 ## Checklist (mark when run)
 
+- [x] 010_meeting_reported.sql
 - [x] 009_task_assignee_contact.sql
 - [x] 008_task_plan.sql
 - [x] 007_contact_clinic_connection.sql
@@ -26,6 +27,7 @@ Dates in brackets are the day you **applied** the script on Neon. Leave the box 
 
 | # | Script | Added | Summary |
 |---|--------|-------|---------|
+| 010 | `010_meeting_reported.sql` | 2026-12-15 | A meeting stays planned until its details are reported. Meetings dated before today in Jerusalem are marked past. |
 | 009 | `009_task_assignee_contact.sql` | 2026-12-08 | Task assignee is a contact. A saved name is linked when it matches exactly one contact. |
 | 008 | `008_task_plan.sql` | 2026-12-08 | Meeting type, who added a task, document write-or-update, task priority, and an in-progress status. Existing meetings keep an empty type until the next save. |
 | 007 | `007_contact_clinic_connection.sql` | 2026-12-08 | Free-text description of how a contact is connected to the clinic. |

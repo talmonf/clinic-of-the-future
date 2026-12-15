@@ -264,6 +264,7 @@ export function MeetingForm({
   contacts,
   attendeeIds = [],
   returnTo,
+  canReport = false,
 }: {
   row?: {
     id: string;
@@ -285,6 +286,7 @@ export function MeetingForm({
   contacts: { id: string; name: string }[];
   attendeeIds?: string[];
   returnTo?: string;
+  canReport?: boolean;
 }) {
   const when = splitJerusalemWhen(row?.startsAt);
   return (
@@ -336,7 +338,19 @@ export function MeetingForm({
           <input type="hidden" name="gaps" value={row?.gaps ?? ""} />
         </div>
       </details>
-      <SubmitButton>{row ? t.admin.save : t.admin.create}</SubmitButton>
+      <div id={canReport ? "report" : undefined} className="scroll-mt-24 grid gap-3">
+        {canReport ? <p className="text-sm leading-6 text-muted">{t.admin.reportMeetingHelp}</p> : null}
+        <div className="flex flex-wrap gap-3">
+          <SubmitButton name="intent" value="save">
+            {row ? t.admin.save : t.admin.create}
+          </SubmitButton>
+          {canReport ? (
+            <SubmitButton name="intent" value="report">
+              {t.admin.saveReport}
+            </SubmitButton>
+          ) : null}
+        </div>
+      </div>
     </form>
   );
 }

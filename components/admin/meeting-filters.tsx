@@ -23,19 +23,7 @@ export function MeetingFilters({
   });
 
   return (
-    <ListFilterPanel
-      action="/admin/meetings"
-      filtering={filtering}
-      clearHref={clearHref}
-      preserve={
-        query.sort !== "when" || query.dir !== "desc" ? (
-          <>
-            <input type="hidden" name="sort" value={query.sort} />
-            <input type="hidden" name="dir" value={query.dir} />
-          </>
-        ) : null
-      }
-    >
+    <ListFilterPanel action="/admin/meetings" filtering={filtering} clearHref={clearHref}>
       {(attempted) => (
         <>
           <label className="block min-w-48 flex-1 text-sm text-muted">

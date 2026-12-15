@@ -191,6 +191,7 @@ export const meetings = pgTable("meetings", {
   recordingName: text("recording_name"),
   recordingType: text("recording_type"),
   recordingBytes: bigint("recording_bytes", { mode: "number" }),
+  reportedAt: timestamp("reported_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

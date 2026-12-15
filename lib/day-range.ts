@@ -1,13 +1,24 @@
 import { fromJerusalemInput, normalizeMeetingDate } from "@/lib/format";
 
-/** Today's calendar date in Asia/Jerusalem, as YYYY-MM-DD. */
-export function jerusalemToday() {
+/** A calendar date in Asia/Jerusalem, as YYYY-MM-DD. */
+export function jerusalemDate(value: Date) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jerusalem",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date());
+  }).format(value);
+}
+
+/** Today's calendar date in Asia/Jerusalem, as YYYY-MM-DD. */
+export function jerusalemToday(now = new Date()) {
+  return jerusalemDate(now);
+}
+
+/** True when the meeting's Jerusalem calendar day is today or earlier. A later time today still counts. */
+export function meetingDateArrived(startsAt: Date | null, now = new Date()) {
+  if (!startsAt) return false;
+  return jerusalemDate(startsAt) <= jerusalemToday(now);
 }
 
 export function isoDate(value: string | undefined) {
