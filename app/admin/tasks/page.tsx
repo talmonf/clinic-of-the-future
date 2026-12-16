@@ -6,7 +6,7 @@ import { CreateLink, Flash, ListHeader, quietClass } from "@/components/admin/ui
 import { setTaskStatus } from "@/lib/actions/tasks";
 import { getDb } from "@/lib/db";
 import { contacts, documents, meetings, tasks } from "@/lib/db/schema";
-import { formatDay, formatWhen } from "@/lib/format";
+import { formatDate, formatDay } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { nextSortDir } from "@/lib/list-query";
 import { meetingKindLabel } from "@/lib/meeting-label";
@@ -101,13 +101,13 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
             {columns.map((column) => {
               const dir = nextSortDir(column.key, query.sort, query.dir, ascendingFirst);
               return (
-                <SortHead key={column.key} href={taskListHref(query, { sort: column.key, dir })}>
+                <SortHead key={column.key} dense href={taskListHref(query, { sort: column.key, dir })}>
                   {column.label}
                   {sortMark(query.sort === column.key, query.dir)}
                 </SortHead>
               );
             })}
-            <PlainHead>
+            <PlainHead dense>
               <span className="sr-only">{t.admin.status}</span>
             </PlainHead>
           </>
@@ -118,26 +118,26 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
           const overdue = taskIsOverdue(row);
           return (
             <tr key={row.id} className="group border-t border-line">
-              <LinkedCell href={href}>{row.title}</LinkedCell>
-              <LinkedCell href={href}>{t.taskStatus[row.status as keyof typeof t.taskStatus]}</LinkedCell>
-              <LinkedCell href={href}>
+              <LinkedCell dense href={href}>{row.title}</LinkedCell>
+              <LinkedCell dense href={href}>{t.taskStatus[row.status as keyof typeof t.taskStatus]}</LinkedCell>
+              <LinkedCell dense href={href}>
                 <span dir="ltr">{row.status === "in_progress" && row.percentComplete != null ? `${row.percentComplete}%` : "—"}</span>
               </LinkedCell>
-              <LinkedCell href={href}>{row.ownerName || "—"}</LinkedCell>
-              <LinkedCell href={href}>{priorityLabel(row.priority)}</LinkedCell>
-              <LinkedCell href={href}>
+              <LinkedCell dense href={href}>{row.ownerName || "—"}</LinkedCell>
+              <LinkedCell dense href={href}>{priorityLabel(row.priority)}</LinkedCell>
+              <LinkedCell dense href={href}>
                 <span className={overdue ? "font-medium text-clay" : undefined}>
                   {formatDay(row.dueOn)}
                   {overdue ? ` · ${t.admin.overdue}` : ""}
                 </span>
               </LinkedCell>
-              <LinkedCell href={href}>{documentLabel(row.documentAction, row.documentTitle)}</LinkedCell>
-              <LinkedCell href={href}>{meetingLabel(row.meetingKind, row.meetingTitle, row.meetingStartsAt)}</LinkedCell>
-              <LinkedCell href={href}>{row.createdByName || "—"}</LinkedCell>
-              <LinkedCell href={href}>{formatWhen(row.createdAt)}</LinkedCell>
-              <LinkedCell href={href}>{formatWhen(row.updatedAt)}</LinkedCell>
-              <td className="px-4 py-3">
-                <div className="flex flex-wrap gap-2">
+              <LinkedCell dense href={href}>{documentLabel(row.documentAction, row.documentTitle)}</LinkedCell>
+              <LinkedCell dense href={href}>{meetingLabel(row.meetingKind, row.meetingTitle, row.meetingStartsAt)}</LinkedCell>
+              <LinkedCell dense href={href}>{row.createdByName || "—"}</LinkedCell>
+              <LinkedCell dense href={href}>{formatDate(row.createdAt)}</LinkedCell>
+              <LinkedCell dense href={href}>{formatDate(row.updatedAt)}</LinkedCell>
+              <td className="whitespace-nowrap px-3 py-1.5">
+                <div className="flex flex-nowrap gap-2">
                   <form action={setTaskStatus}>
                     <input type="hidden" name="id" value={row.id} />
                     <input type="hidden" name="status" value={row.status === "done" ? "open" : "done"} />

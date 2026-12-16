@@ -2,7 +2,7 @@ import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
 import { DeleteTaskButton } from "@/components/admin/delete-task-button";
 import { TaskForm } from "@/components/admin/forms";
-import { BackLink, Flash, titleClass } from "@/components/admin/ui";
+import { BackLink, Flash, createLinkClass, titleClass } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
 import { contacts, documents, meetings, tasks } from "@/lib/db/schema";
 import { one } from "@/lib/format";
@@ -50,7 +50,12 @@ export default async function TaskPage({
   return (
     <div className="max-w-6xl">
       <BackLink href="/admin/tasks" />
-      <h1 className={`${titleClass} mb-4 mt-3`}>{row.title}</h1>
+      <div className="mb-4 mt-3 flex items-start justify-between gap-4">
+        <h1 className={titleClass}>{row.title}</h1>
+        <Link href="/admin/tasks/new" className={createLinkClass}>
+          {t.admin.newTask}
+        </Link>
+      </div>
       <Flash {...flash} />
       {document || meeting ? (
         <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">

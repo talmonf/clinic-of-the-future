@@ -19,9 +19,9 @@ export function RecordTable({ minWidth, head, children }: { minWidth: string; he
   );
 }
 
-export function SortHead({ href, children }: { href: string; children: ReactNode }) {
+export function SortHead({ href, children, dense }: { href: string; children: ReactNode; dense?: boolean }) {
   return (
-    <th className="px-4 py-3 text-start font-medium">
+    <th className={`text-start font-medium ${dense ? "whitespace-nowrap px-3 py-1.5" : "px-4 py-3"}`}>
       <Link href={href} className="hover:text-ink">
         {children}
       </Link>
@@ -29,24 +29,29 @@ export function SortHead({ href, children }: { href: string; children: ReactNode
   );
 }
 
-export function PlainHead({ children }: { children: ReactNode }) {
-  return <th className="px-4 py-3 text-start font-medium">{children}</th>;
+export function PlainHead({ children, dense }: { children: ReactNode; dense?: boolean }) {
+  return <th className={`text-start font-medium ${dense ? "whitespace-nowrap px-3 py-1.5" : "px-4 py-3"}`}>{children}</th>;
 }
 
 export function LinkedCell({
   href,
   children,
   muted,
+  dense,
   className,
 }: {
   href: string;
   children: ReactNode;
   muted?: boolean;
+  dense?: boolean;
   className?: string;
 }) {
   return (
     <td className={className}>
-      <Link href={href} className={`block px-4 py-3 group-hover:bg-paper${muted ? " text-muted" : ""}`}>
+      <Link
+        href={href}
+        className={`block group-hover:bg-paper ${dense ? "whitespace-nowrap px-3 py-1.5" : "px-4 py-3"}${muted ? " text-muted" : ""}`}
+      >
         {children}
       </Link>
     </td>

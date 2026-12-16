@@ -661,7 +661,7 @@ export function TaskForm({
 }) {
   const newMeetingHref = `/admin/meetings/new?returnTo=${encodeURIComponent(returnTo)}`;
   return (
-    <form action={saveTask} className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
+    <form action={saveTask} className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-xl border border-line bg-paper-2 p-4 md:grid-cols-2 [&_textarea]:min-h-0">
       {row ? <input type="hidden" name="id" value={row.id} className="hidden" /> : null}
       <Field label={t.admin.title}>
         <input name="title" required defaultValue={row?.title ?? ""} className={inputClass} />
