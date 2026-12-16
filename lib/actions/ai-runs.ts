@@ -10,6 +10,7 @@ import { meetingOtherNames, textValue } from "@/lib/format";
 import { go, rethrow } from "@/lib/go";
 import { optionalId } from "@/lib/options";
 import { requireUser } from "@/lib/session";
+import { nextTaskPositions } from "@/lib/task-position";
 
 function clip(value: string, limit = 120_000) {
   const text = value.trim();
@@ -175,8 +176,9 @@ export async function applyRun(formData: FormData) {
         }
         contactByName.set(key, person.id);
       }
+      const positions = await nextTaskPositions(db, parsed.length);
       await db.insert(tasks).values(
-        parsed.map((task) => {
+        parsed.map((task, index) => {
           const assigneeContactId = contactByName.get(task.owner.trim().toLowerCase()) ?? null;
           const contact = assigneeContactId ? people.find((person) => person.id === assigneeContactId) : undefined;
           return {
@@ -186,6 +188,7 @@ export async function applyRun(formData: FormData) {
             assigneeContactId,
             documentId: run.targetType === "document" ? run.targetId : null,
             meetingId: run.targetType === "meeting" ? run.targetId : null,
+            position: positions[index] ?? 0,
             createdBy: user.email,
             createdByName: user.name,
           };

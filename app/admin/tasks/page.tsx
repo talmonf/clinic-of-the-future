@@ -1,9 +1,8 @@
 import { asc, desc } from "drizzle-orm";
-import { LinkedCell, PlainHead, RecordTable, SortHead, sortMark } from "@/components/admin/record-table";
-import { DeleteTaskButton } from "@/components/admin/delete-task-button";
+import { PlainHead, RecordTable, SortHead, sortMark } from "@/components/admin/record-table";
 import { TaskFilters } from "@/components/admin/task-filters";
-import { CreateLink, Flash, ListHeader, quietClass } from "@/components/admin/ui";
-import { setTaskStatus } from "@/lib/actions/tasks";
+import { TaskRows, type TaskRowView } from "@/components/admin/task-rows";
+import { CreateLink, Flash, ListHeader } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
 import { contacts, documents, meetings, tasks } from "@/lib/db/schema";
 import { formatDate, formatDay } from "@/lib/format";
@@ -55,6 +54,43 @@ function meetingLabel(kind: string | null, title: string, startsAt: Date | null)
   return parts.join(" · ");
 }
 
+function taskRowView(row: {
+  id: string;
+  title: string;
+  status: string;
+  percentComplete: number | null;
+  ownerName: string;
+  priority: string | null;
+  dueOn: string | null;
+  documentAction: string | null;
+  documentTitle: string;
+  meetingKind: string | null;
+  meetingTitle: string;
+  meetingStartsAt: Date | null;
+  createdByName: string;
+  createdAt: Date;
+  updatedAt: Date;
+}): TaskRowView {
+  const overdue = taskIsOverdue(row);
+  return {
+    id: row.id,
+    href: `/admin/tasks/${row.id}`,
+    title: row.title,
+    status: t.taskStatus[row.status as keyof typeof t.taskStatus],
+    progress: row.status === "in_progress" && row.percentComplete != null ? `${row.percentComplete}%` : "—",
+    owner: row.ownerName || "—",
+    priority: priorityLabel(row.priority),
+    due: `${formatDay(row.dueOn)}${overdue ? ` · ${t.admin.overdue}` : ""}`,
+    overdue,
+    document: documentLabel(row.documentAction, row.documentTitle),
+    meeting: meetingLabel(row.meetingKind, row.meetingTitle, row.meetingStartsAt),
+    added: row.createdByName || "—",
+    created: formatDate(row.createdAt),
+    updated: formatDate(row.updatedAt),
+    done: row.status === "done",
+  };
+}
+
 export default async function TasksPage({ searchParams }: { searchParams: SearchParams }) {
   await requireUser();
   const params = await searchParams;
@@ -98,6 +134,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
         minWidth="min-w-[88rem]"
         head={
           <>
+            <SortHead dense href={taskListHref(query, { sort: "order", dir: "asc" })}>
+              {t.admin.order}
+              {sortMark(query.sort === "order", "asc")}
+            </SortHead>
             {columns.map((column) => {
               const dir = nextSortDir(column.key, query.sort, query.dir, ascendingFirst);
               return (
@@ -113,43 +153,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
           </>
         }
       >
-        {rows.map((row) => {
-          const href = `/admin/tasks/${row.id}`;
-          const overdue = taskIsOverdue(row);
-          return (
-            <tr key={row.id} className="group border-t border-line">
-              <LinkedCell dense href={href}>{row.title}</LinkedCell>
-              <LinkedCell dense href={href}>{t.taskStatus[row.status as keyof typeof t.taskStatus]}</LinkedCell>
-              <LinkedCell dense href={href}>
-                <span dir="ltr">{row.status === "in_progress" && row.percentComplete != null ? `${row.percentComplete}%` : "—"}</span>
-              </LinkedCell>
-              <LinkedCell dense href={href}>{row.ownerName || "—"}</LinkedCell>
-              <LinkedCell dense href={href}>{priorityLabel(row.priority)}</LinkedCell>
-              <LinkedCell dense href={href}>
-                <span className={overdue ? "font-medium text-clay" : undefined}>
-                  {formatDay(row.dueOn)}
-                  {overdue ? ` · ${t.admin.overdue}` : ""}
-                </span>
-              </LinkedCell>
-              <LinkedCell dense href={href}>{documentLabel(row.documentAction, row.documentTitle)}</LinkedCell>
-              <LinkedCell dense href={href}>{meetingLabel(row.meetingKind, row.meetingTitle, row.meetingStartsAt)}</LinkedCell>
-              <LinkedCell dense href={href}>{row.createdByName || "—"}</LinkedCell>
-              <LinkedCell dense href={href}>{formatDate(row.createdAt)}</LinkedCell>
-              <LinkedCell dense href={href}>{formatDate(row.updatedAt)}</LinkedCell>
-              <td className="whitespace-nowrap px-3 py-1.5">
-                <div className="flex flex-nowrap gap-2">
-                  <form action={setTaskStatus}>
-                    <input type="hidden" name="id" value={row.id} />
-                    <input type="hidden" name="status" value={row.status === "done" ? "open" : "done"} />
-                    <input type="hidden" name="returnTo" value={listHref} />
-                    <button className={quietClass}>{row.status === "done" ? t.admin.reopen : t.admin.markDone}</button>
-                  </form>
-                  <DeleteTaskButton id={row.id} title={row.title} returnTo={listHref} />
-                </div>
-              </td>
-            </tr>
-          );
-        })}
+        <TaskRows manual={query.sort === "order"} returnTo={listHref} rows={rows.map((row) => taskRowView(row))} />
       </RecordTable>
       {rows.length === 0 ? <p className="mt-4 text-sm text-muted">{t.admin.empty}</p> : null}
     </div>

@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { recordAudit } from "@/lib/audit";
@@ -10,6 +10,7 @@ import { isoDay, textValue } from "@/lib/format";
 import { go, rethrow } from "@/lib/go";
 import { isDocumentAction, isTaskPriority, isTaskStatus, optionalId } from "@/lib/options";
 import { requireUser } from "@/lib/session";
+import { nextTaskPositions } from "@/lib/task-position";
 
 function taskPercent(status: string, raw: string) {
   if (status !== "in_progress" || !raw) return null;
@@ -83,9 +84,10 @@ export async function saveTask(formData: FormData) {
         summary: title,
       });
     } else {
+      const [position] = await nextTaskPositions(db, 1);
       const [row] = await db
         .insert(tasks)
-        .values({ ...values, createdBy: user.email, createdByName: user.name })
+        .values({ ...values, position: position ?? 0, createdBy: user.email, createdByName: user.name })
         .returning({ id: tasks.id });
       await recordAudit({
         actorEmail: user.email,
@@ -190,4 +192,47 @@ export async function deleteTask(formData: FormData) {
   revalidatePath("/admin/tasks");
   if (meetingId) revalidatePath(`/admin/meetings/${meetingId}`);
   redirect(withFlag(back, "notice", "deleted"));
+}
+
+export async function moveTask(id: string, target: { before?: string; after?: string }) {
+  const user = await requireUser();
+  const taskId = optionalId(id);
+  const before = target.before ? optionalId(target.before) : null;
+  const after = target.after ? optionalId(target.after) : null;
+  if (!taskId || Number(Boolean(before)) + Number(Boolean(after)) !== 1) return false;
+  try {
+    const db = getDb();
+    const all = await db
+      .select({ id: tasks.id, title: tasks.title })
+      .from(tasks)
+      .orderBy(asc(tasks.position), asc(tasks.createdAt));
+    const ids = all.map((row) => row.id);
+    const from = ids.indexOf(taskId);
+    const anchor = before ?? after;
+    if (from < 0 || !anchor) return false;
+    ids.splice(from, 1);
+    let index = ids.indexOf(anchor);
+    if (index < 0) return false;
+    if (after) index += 1;
+    ids.splice(index, 0, taskId);
+    const unchanged = ids.every((value, place) => value === all[place]?.id);
+    if (!unchanged) {
+      for (const [position, rowId] of ids.entries()) {
+        await db.update(tasks).set({ position: position + 1 }).where(eq(tasks.id, rowId));
+      }
+      const moved = all.find((row) => row.id === taskId);
+      await recordAudit({
+        actorEmail: user.email,
+        action: "task.reorder",
+        entityType: "task",
+        entityId: taskId,
+        summary: moved?.title ?? "",
+      });
+    }
+  } catch (error) {
+    rethrow(error);
+    return false;
+  }
+  revalidatePath("/admin/tasks");
+  return true;
 }

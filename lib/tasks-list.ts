@@ -22,6 +22,7 @@ import { meetingKindLabel } from "@/lib/meeting-label";
 import { isTaskPriority, isTaskStatus, optionalId } from "@/lib/options";
 
 export const taskSorts = [
+  "order",
   "title",
   "status",
   "progress",
@@ -42,6 +43,7 @@ export type TaskListRow = {
   details: string;
   status: string;
   percentComplete: number | null;
+  position: number;
   ownerName: string;
   assigneeContactId: string | null;
   priority: string | null;
@@ -96,7 +98,7 @@ export function taskListQuery(params: Record<string, string | string[] | undefin
   const status = textParam(params, "status");
   const priority = textParam(params, "priority");
   return {
-    sort: readSort(params, taskSorts, "created"),
+    sort: readSort(params, taskSorts, "order"),
     dir: readDir(params),
     ...readDateQuery(params),
     status: isTaskStatus(status) ? status : "",
@@ -123,6 +125,7 @@ export function applyTaskList(rows: TaskListRow[], query: TaskListQuery) {
     return matchesText(needle, [row.title, row.details, row.ownerName, row.createdByName, row.documentTitle, row.meetingTitle]);
   });
   filtered.sort((left, right) => {
+    if (query.sort === "order") return compareNumber(left.position, right.position, "asc");
     if (query.sort === "created") return compareTime(left.createdAt, right.createdAt, query.dir);
     if (query.sort === "updated") return compareTime(left.updatedAt, right.updatedAt, query.dir);
     if (query.sort === "status") return compareText(statusName(left.status), statusName(right.status), query.dir);
@@ -148,8 +151,9 @@ export function applyTaskList(rows: TaskListRow[], query: TaskListQuery) {
 
 export function taskListHref(query: TaskListQuery, patch: Partial<TaskListQuery> = {}) {
   const next = { ...query, ...patch };
+  const dir = next.sort === "order" ? "asc" : next.dir;
   return listHref("/admin/tasks", {
-    ...sortEntries(next.sort, next.dir, "created", "desc"),
+    ...sortEntries(next.sort, dir, "order", "asc"),
     ...dateEntries(next),
     status: next.status,
     meeting: next.meetingId,

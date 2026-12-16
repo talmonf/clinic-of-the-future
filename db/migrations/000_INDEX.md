@@ -10,6 +10,7 @@ Dates in brackets are the day you **applied** the script on Neon. Leave the box 
 
 ## Checklist (mark when run)
 
+- [x] 013_task_position.sql
 - [x] 012_task_percent_complete.sql
 - [x] 011_planned_meeting_tasks.sql
 - [x] 010_meeting_reported.sql
@@ -29,6 +30,7 @@ Dates in brackets are the day you **applied** the script on Neon. Leave the box 
 
 | # | Script | Added | Summary |
 |---|--------|-------|---------|
+| 013 | `013_task_position.sql` | 2026-12-16 | Stored manual order for tasks. Existing tasks keep the newest-first order. |
 | 012 | `012_task_percent_complete.sql` | 2026-12-16 | Optional percent complete for a task that is in work. Other statuses keep the column empty. |
 | 011 | `011_planned_meeting_tasks.sql` | 2026-12-16 | An open task for each planned meeting: prepare for it and summarize it. The due date is the meeting day in Jerusalem. |
 | 010 | `010_meeting_reported.sql` | 2026-12-15 | A meeting stays planned until its details are reported. Meetings dated before today in Jerusalem are marked past. |

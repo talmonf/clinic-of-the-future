@@ -11,6 +11,7 @@ import { go, rethrow } from "@/lib/go";
 import { meetingPrepDueOn, meetingPrepTaskDetails, meetingPrepTaskTitle } from "@/lib/meeting-prep-task";
 import { isMeetingKind, optionalId, taskFormReturn } from "@/lib/options";
 import { requireUser } from "@/lib/session";
+import { nextTaskPositions } from "@/lib/task-position";
 import {
   MAX_RECORDING_BYTES,
   assertRecordingStored,
@@ -99,11 +100,13 @@ export async function saveMeeting(formData: FormData) {
       createdId = row?.id;
       if (createdId) {
         await replaceAttendees(createdId);
+        const [position] = await nextTaskPositions(db, 1);
         await db.insert(tasks).values({
           title: meetingPrepTaskTitle(title),
           details: meetingPrepTaskDetails,
           meetingId: createdId,
           dueOn: meetingPrepDueOn(startsAt),
+          position: position ?? 0,
           createdBy: user.email,
           createdByName: user.name,
         });

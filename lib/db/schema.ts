@@ -286,6 +286,7 @@ export const tasks = pgTable("tasks", {
   details: text("details").notNull().default(""),
   status: taskStatus("status").notNull().default("open"),
   percentComplete: smallint("percent_complete"),
+  position: integer("position").notNull(),
   ownerName: text("owner_name").notNull().default(""),
   assigneeContactId: uuid("assignee_contact_id").references(() => contacts.id, { onDelete: "set null" }),
   dueOn: date("due_on"),
