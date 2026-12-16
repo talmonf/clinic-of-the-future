@@ -15,7 +15,7 @@ export function TaskStatusFields({
   const [current, setCurrent] = useState(status || "open");
   const [percent, setPercent] = useState(percentComplete == null ? "" : String(percentComplete));
   return (
-    <>
+    <div className="contents">
       <Field label={t.admin.status}>
         <select name="status" value={current} onChange={(event) => setCurrent(event.target.value)} className={inputClass}>
           {taskStatuses.map((item) => (
@@ -41,6 +41,6 @@ export function TaskStatusFields({
           />
         </Field>
       ) : null}
-    </>
+    </div>
   );
 }

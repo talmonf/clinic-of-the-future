@@ -2,7 +2,7 @@ import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
 import { DeleteTaskButton } from "@/components/admin/delete-task-button";
 import { TaskForm } from "@/components/admin/forms";
-import { BackLink, Flash, PageIntro } from "@/components/admin/ui";
+import { BackLink, Flash, titleClass } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
 import { contacts, documents, meetings, tasks } from "@/lib/db/schema";
 import { one } from "@/lib/format";
@@ -48,23 +48,23 @@ export default async function TaskPage({
   const document = row.documentId ? docs.find((item) => item.id === row.documentId) : undefined;
   const action = documentActionName(row.documentAction);
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-6xl">
       <BackLink href="/admin/tasks" />
-      <PageIntro title={row.title} />
+      <h1 className={`${titleClass} mb-4 mt-3`}>{row.title}</h1>
       <Flash {...flash} />
-      {document ? (
-        <p className="mb-2 text-sm">
-          <Link className="text-olive underline" href={`/admin/documents/${document.id}`}>
-            {t.admin.document}: {action ? `${action} · ` : ""}
-            {document.title}
-          </Link>
-        </p>
-      ) : null}
-      {meeting ? (
-        <p className="mb-4 text-sm">
-          <Link className="text-olive underline" href={`/admin/meetings/${meeting.id}`}>
-            {t.admin.meetingKind}: {meetingChoiceLabel(meeting)}
-          </Link>
+      {document || meeting ? (
+        <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {document ? (
+            <Link className="text-olive underline" href={`/admin/documents/${document.id}`}>
+              {t.admin.document}: {action ? `${action} · ` : ""}
+              {document.title}
+            </Link>
+          ) : null}
+          {meeting ? (
+            <Link className="text-olive underline" href={`/admin/meetings/${meeting.id}`}>
+              {t.admin.meetingKind}: {meetingChoiceLabel(meeting)}
+            </Link>
+          ) : null}
         </p>
       ) : null}
       <TaskForm
@@ -75,7 +75,7 @@ export default async function TaskPage({
         addedBy={row.createdByName || row.createdBy || ""}
         returnTo={`/admin/tasks/${row.id}`}
       />
-      <div className="mt-4">
+      <div className="mt-3">
         <DeleteTaskButton id={row.id} title={row.title} returnTo="/admin/tasks" />
       </div>
     </div>

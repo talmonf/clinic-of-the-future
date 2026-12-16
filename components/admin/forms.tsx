@@ -661,13 +661,13 @@ export function TaskForm({
 }) {
   const newMeetingHref = `/admin/meetings/new?returnTo=${encodeURIComponent(returnTo)}`;
   return (
-    <form action={saveTask} className="grid gap-4">
-      {row ? <input type="hidden" name="id" value={row.id} /> : null}
+    <form action={saveTask} className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
+      {row ? <input type="hidden" name="id" value={row.id} className="hidden" /> : null}
       <Field label={t.admin.title}>
         <input name="title" required defaultValue={row?.title ?? ""} className={inputClass} />
       </Field>
       <Field label={t.admin.details}>
-        <textarea name="details" defaultValue={row?.details ?? ""} className={inputClass} />
+        <textarea name="details" rows={2} defaultValue={row?.details ?? ""} className={inputClass} />
       </Field>
       <TaskStatusFields status={row?.status} percentComplete={row?.percentComplete} />
       <Field label={t.admin.assignee}>
@@ -677,9 +677,6 @@ export function TaskForm({
           unmatchedName={row?.ownerName}
         />
       </Field>
-      <p className="text-sm text-muted">
-        {t.admin.addedBy}: {addedBy || "—"}
-      </p>
       <Field label={t.admin.priority}>
         <PrioritySelect selected={row?.priority} />
       </Field>
@@ -694,11 +691,16 @@ export function TaskForm({
       </Field>
       <Field label={t.admin.meetingKind}>
         <MeetingSelect meetings={meetings} selected={row?.meetingId ?? preset?.meetingId} />
+        <Link href={newMeetingHref} className="mt-1 inline-block text-sm text-olive underline-offset-4 hover:underline">
+          {t.admin.newMeeting}
+        </Link>
       </Field>
-      <Link href={newMeetingHref} className="text-sm text-olive underline-offset-4 hover:underline">
-        {t.admin.newMeeting}
-      </Link>
-      <SubmitButton>{row ? t.admin.save : t.admin.create}</SubmitButton>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <SubmitButton>{row ? t.admin.save : t.admin.create}</SubmitButton>
+        <p className="pb-2 text-sm text-muted">
+          {t.admin.addedBy}: {addedBy || "—"}
+        </p>
+      </div>
     </form>
   );
 }
@@ -715,22 +717,19 @@ export function MeetingTaskForm({
   addedBy: string;
 }) {
   return (
-    <form action={saveTask} className="mt-4 grid gap-4">
-      <input type="hidden" name="meetingId" value={meetingId} />
-      <input type="hidden" name="returnTo" value={`/admin/meetings/${meetingId}`} />
+    <form action={saveTask} className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
+      <input type="hidden" name="meetingId" value={meetingId} className="hidden" />
+      <input type="hidden" name="returnTo" value={`/admin/meetings/${meetingId}`} className="hidden" />
       <Field label={t.admin.title}>
         <input name="title" required className={inputClass} />
       </Field>
       <Field label={t.admin.details}>
-        <textarea name="details" className={inputClass} />
+        <textarea name="details" rows={2} className={inputClass} />
       </Field>
       <TaskStatusFields />
       <Field label={t.admin.assignee}>
         <AssigneeSelect contacts={contacts} />
       </Field>
-      <p className="text-sm text-muted">
-        {t.admin.addedBy}: {addedBy || "—"}
-      </p>
       <Field label={t.admin.priority}>
         <PrioritySelect />
       </Field>
@@ -743,7 +742,12 @@ export function MeetingTaskForm({
       <Field label={t.admin.writeOrUpdate}>
         <DocumentActionSelect />
       </Field>
-      <SubmitButton>{t.admin.create}</SubmitButton>
+      <div className="flex flex-wrap items-end justify-between gap-3 md:col-span-2">
+        <SubmitButton>{t.admin.create}</SubmitButton>
+        <p className="pb-2 text-sm text-muted">
+          {t.admin.addedBy}: {addedBy || "—"}
+        </p>
+      </div>
     </form>
   );
 }

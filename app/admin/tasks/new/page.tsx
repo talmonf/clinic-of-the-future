@@ -1,6 +1,6 @@
 import { asc, desc } from "drizzle-orm";
 import { TaskForm } from "@/components/admin/forms";
-import { BackLink, Flash, PageIntro } from "@/components/admin/ui";
+import { BackLink, Flash, titleClass } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
 import { contacts, documents, meetings } from "@/lib/db/schema";
 import { one } from "@/lib/format";
@@ -22,9 +22,9 @@ export default async function NewTaskPage({ searchParams }: { searchParams: Sear
     db.select({ id: contacts.id, name: contacts.name }).from(contacts).orderBy(asc(contacts.name)),
   ]);
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-6xl">
       <BackLink href="/admin/tasks" />
-      <PageIntro title={t.admin.create} />
+      <h1 className={`${titleClass} mb-4 mt-3`}>{t.admin.create}</h1>
       <Flash {...flash} />
       <TaskForm
         docs={docs}
