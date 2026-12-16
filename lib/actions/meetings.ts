@@ -4,10 +4,11 @@ import { eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "@/lib/audit";
 import { getDb, isDbUnavailable } from "@/lib/db";
-import { contacts, meetingAttendees, meetings } from "@/lib/db/schema";
+import { contacts, meetingAttendees, meetings, tasks } from "@/lib/db/schema";
 import { meetingDateArrived } from "@/lib/day-range";
 import { joinMeetingOtherNames, meetingStartsAt, textValue } from "@/lib/format";
 import { go, rethrow } from "@/lib/go";
+import { meetingPrepDueOn, meetingPrepTaskDetails, meetingPrepTaskTitle } from "@/lib/meeting-prep-task";
 import { isMeetingKind, optionalId, taskFormReturn } from "@/lib/options";
 import { requireUser } from "@/lib/session";
 import {
@@ -96,7 +97,17 @@ export async function saveMeeting(formData: FormData) {
     } else {
       const [row] = await db.insert(meetings).values(values).returning({ id: meetings.id });
       createdId = row?.id;
-      if (createdId) await replaceAttendees(createdId);
+      if (createdId) {
+        await replaceAttendees(createdId);
+        await db.insert(tasks).values({
+          title: meetingPrepTaskTitle(title),
+          details: meetingPrepTaskDetails,
+          meetingId: createdId,
+          dueOn: meetingPrepDueOn(startsAt),
+          createdBy: user.email,
+          createdByName: user.name,
+        });
+      }
       await recordAudit({
         actorEmail: user.email,
         action: "meeting.create",
@@ -109,6 +120,7 @@ export async function saveMeeting(formData: FormData) {
     bail(path, error);
   }
   revalidatePath("/admin/meetings");
+  if (createdId) revalidatePath("/admin/tasks");
   if (id) revalidatePath(path);
   const back = createdId ? taskFormReturn(textValue(formData, "returnTo")) : null;
   if (back && createdId) {

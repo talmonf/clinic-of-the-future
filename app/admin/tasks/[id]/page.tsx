@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { asc, desc, eq } from "drizzle-orm";
+import { DeleteTaskButton } from "@/components/admin/delete-task-button";
 import { TaskForm } from "@/components/admin/forms";
 import { BackLink, Flash, PageIntro } from "@/components/admin/ui";
 import { getDb } from "@/lib/db";
@@ -74,6 +75,9 @@ export default async function TaskPage({
         addedBy={row.createdByName || row.createdBy || ""}
         returnTo={`/admin/tasks/${row.id}`}
       />
+      <div className="mt-4">
+        <DeleteTaskButton id={row.id} title={row.title} returnTo="/admin/tasks" />
+      </div>
     </div>
   );
 }

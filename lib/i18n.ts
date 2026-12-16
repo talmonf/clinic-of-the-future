@@ -144,6 +144,7 @@ export const he = {
     rescheduled: "המועד עודכן.",
     applied: "הפלט הוחל.",
     noted: "ההערה נשמרה.",
+    deleted: "המשימה נמחקה.",
   },
   errors: {
     invalid: "חסרים פרטים, או שאחד השדות אינו תקין.",
@@ -343,6 +344,8 @@ export const he = {
     writeOrUpdate: "כתיבה או עדכון",
     markDone: "סימון כבוצע",
     reopen: "פתיחה מחדש",
+    deleteTask: "מחיקה",
+    deleteTaskConfirm: "למחוק את המשימה \"{title}\"? המחיקה סופית ולא ניתנת לביטול.",
     agentName: "שם הסוכן",
     agentPurpose: "תפקיד",
     agentPrompt: "הנחיות",
@@ -501,6 +504,7 @@ export const en: typeof he = {
     rescheduled: "The date was updated.",
     applied: "The output was applied.",
     noted: "The note was saved.",
+    deleted: "The task was deleted.",
   },
   errors: {
     invalid: "Some fields are missing or invalid.",
@@ -701,6 +705,8 @@ export const en: typeof he = {
     writeOrUpdate: "Write or update",
     markDone: "Mark done",
     reopen: "Reopen",
+    deleteTask: "Delete",
+    deleteTaskConfirm: "Delete the task \"{title}\"? This cannot be undone.",
     agentName: "Agent name",
     agentPurpose: "Purpose",
     agentPrompt: "Instructions",

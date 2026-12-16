@@ -1,5 +1,6 @@
 import { asc, desc } from "drizzle-orm";
 import { LinkedCell, PlainHead, RecordTable, SortHead, sortMark } from "@/components/admin/record-table";
+import { DeleteTaskButton } from "@/components/admin/delete-task-button";
 import { TaskFilters } from "@/components/admin/task-filters";
 import { CreateLink, Flash, ListHeader, quietClass } from "@/components/admin/ui";
 import { setTaskStatus } from "@/lib/actions/tasks";
@@ -132,12 +133,15 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
               <LinkedCell href={href}>{formatWhen(row.createdAt)}</LinkedCell>
               <LinkedCell href={href}>{formatWhen(row.updatedAt)}</LinkedCell>
               <td className="px-4 py-3">
-                <form action={setTaskStatus}>
-                  <input type="hidden" name="id" value={row.id} />
-                  <input type="hidden" name="status" value={row.status === "done" ? "open" : "done"} />
-                  <input type="hidden" name="returnTo" value={listHref} />
-                  <button className={quietClass}>{row.status === "done" ? t.admin.reopen : t.admin.markDone}</button>
-                </form>
+                <div className="flex flex-wrap gap-2">
+                  <form action={setTaskStatus}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <input type="hidden" name="status" value={row.status === "done" ? "open" : "done"} />
+                    <input type="hidden" name="returnTo" value={listHref} />
+                    <button className={quietClass}>{row.status === "done" ? t.admin.reopen : t.admin.markDone}</button>
+                  </form>
+                  <DeleteTaskButton id={row.id} title={row.title} returnTo={listHref} />
+                </div>
               </td>
             </tr>
           );

@@ -144,3 +144,36 @@ export async function setTaskStatus(formData: FormData) {
   if (meetingId) revalidatePath(`/admin/meetings/${meetingId}`);
   redirect(withFlag(back, "notice", "saved"));
 }
+
+export async function deleteTask(formData: FormData) {
+  const user = await requireUser();
+  const id = optionalId(textValue(formData, "id"));
+  const back = taskListReturn(textValue(formData, "returnTo"));
+  if (!id) redirect(withFlag(back, "error", "invalid"));
+  let meetingId: string | null = null;
+  try {
+    const db = getDb();
+    const [row] = await db
+      .select({ title: tasks.title, meetingId: tasks.meetingId })
+      .from(tasks)
+      .where(eq(tasks.id, id))
+      .limit(1);
+    if (!row) redirect(withFlag(back, "error", "not_found"));
+    meetingId = row.meetingId;
+    await db.delete(tasks).where(eq(tasks.id, id));
+    await recordAudit({
+      actorEmail: user.email,
+      action: "task.delete",
+      entityType: "task",
+      entityId: id,
+      summary: row.title,
+    });
+  } catch (error) {
+    rethrow(error);
+    if (isDbUnavailable(error)) redirect(withFlag(back, "error", "unavailable"));
+    redirect(withFlag(back, "error", "generic"));
+  }
+  revalidatePath("/admin/tasks");
+  if (meetingId) revalidatePath(`/admin/meetings/${meetingId}`);
+  redirect(withFlag(back, "notice", "deleted"));
+}
