@@ -24,6 +24,7 @@ import { isTaskPriority, isTaskStatus, optionalId } from "@/lib/options";
 export const taskSorts = [
   "title",
   "status",
+  "progress",
   "owner",
   "priority",
   "due",
@@ -40,6 +41,7 @@ export type TaskListRow = {
   title: string;
   details: string;
   status: string;
+  percentComplete: number | null;
   ownerName: string;
   assigneeContactId: string | null;
   priority: string | null;
@@ -69,6 +71,10 @@ export type TaskListQuery = DateQuery & {
 };
 
 const priorityRank: Record<string, number> = { low: 1, medium: 2, high: 3 };
+
+function shownPercent(row: TaskListRow) {
+  return row.status === "in_progress" ? row.percentComplete : null;
+}
 
 function statusName(status: string) {
   return status in t.taskStatus ? t.taskStatus[status as keyof typeof t.taskStatus] : status;
@@ -120,6 +126,7 @@ export function applyTaskList(rows: TaskListRow[], query: TaskListQuery) {
     if (query.sort === "created") return compareTime(left.createdAt, right.createdAt, query.dir);
     if (query.sort === "updated") return compareTime(left.updatedAt, right.updatedAt, query.dir);
     if (query.sort === "status") return compareText(statusName(left.status), statusName(right.status), query.dir);
+    if (query.sort === "progress") return compareNumber(shownPercent(left), shownPercent(right), query.dir);
     if (query.sort === "owner") return compareText(left.ownerName, right.ownerName, query.dir);
     if (query.sort === "priority") {
       return compareNumber(priorityRank[left.priority ?? ""], priorityRank[right.priority ?? ""], query.dir);

@@ -10,6 +10,7 @@ Dates in brackets are the day you **applied** the script on Neon. Leave the box 
 
 ## Checklist (mark when run)
 
+- [x] 012_task_percent_complete.sql
 - [x] 011_planned_meeting_tasks.sql
 - [x] 010_meeting_reported.sql
 - [x] 009_task_assignee_contact.sql
@@ -28,6 +29,7 @@ Dates in brackets are the day you **applied** the script on Neon. Leave the box 
 
 | # | Script | Added | Summary |
 |---|--------|-------|---------|
+| 012 | `012_task_percent_complete.sql` | 2026-12-16 | Optional percent complete for a task that is in work. Other statuses keep the column empty. |
 | 011 | `011_planned_meeting_tasks.sql` | 2026-12-16 | An open task for each planned meeting: prepare for it and summarize it. The due date is the meeting day in Jerusalem. |
 | 010 | `010_meeting_reported.sql` | 2026-12-15 | A meeting stays planned until its details are reported. Meetings dated before today in Jerusalem are marked past. |
 | 009 | `009_task_assignee_contact.sql` | 2026-12-08 | Task assignee is a contact. A saved name is linked when it matches exactly one contact. |

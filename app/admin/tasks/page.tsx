@@ -25,6 +25,7 @@ import {
 const columns: { key: TaskSort; label: string }[] = [
   { key: "title", label: t.admin.title },
   { key: "status", label: t.admin.status },
+  { key: "progress", label: t.admin.percentComplete },
   { key: "owner", label: t.admin.assignee },
   { key: "priority", label: t.admin.priority },
   { key: "due", label: t.admin.due },
@@ -35,7 +36,7 @@ const columns: { key: TaskSort; label: string }[] = [
   { key: "updated", label: t.admin.updatedOn },
 ];
 
-const ascendingFirst: TaskSort[] = ["title", "status", "owner", "priority", "document", "meeting", "added"];
+const ascendingFirst: TaskSort[] = ["title", "status", "progress", "owner", "priority", "document", "meeting", "added"];
 
 function priorityLabel(priority: string | null) {
   return priority && priority in t.taskPriority ? t.taskPriority[priority as keyof typeof t.taskPriority] : "—";
@@ -119,6 +120,9 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
             <tr key={row.id} className="group border-t border-line">
               <LinkedCell href={href}>{row.title}</LinkedCell>
               <LinkedCell href={href}>{t.taskStatus[row.status as keyof typeof t.taskStatus]}</LinkedCell>
+              <LinkedCell href={href}>
+                <span dir="ltr">{row.status === "in_progress" && row.percentComplete != null ? `${row.percentComplete}%` : "—"}</span>
+              </LinkedCell>
               <LinkedCell href={href}>{row.ownerName || "—"}</LinkedCell>
               <LinkedCell href={href}>{priorityLabel(row.priority)}</LinkedCell>
               <LinkedCell href={href}>

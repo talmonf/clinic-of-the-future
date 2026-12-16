@@ -6,11 +6,12 @@ import { saveMeeting, importTranscript } from "@/lib/actions/meetings";
 import { saveTask } from "@/lib/actions/tasks";
 import { saveAgent } from "@/lib/actions/agents";
 import { DayField } from "@/components/admin/day-field";
+import { TaskStatusFields } from "@/components/admin/task-status-fields";
 import { MeetingAttendees, MeetingWhenFields } from "@/components/admin/meeting-fields";
 import { splitJerusalemWhen } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { meetingChoiceLabel } from "@/lib/meeting-label";
-import { appointmentKinds, contactCategories, contactStatuses, documentActions, meetingKinds, taskPriorities, taskStatuses } from "@/lib/options";
+import { appointmentKinds, contactCategories, contactStatuses, documentActions, meetingKinds, taskPriorities } from "@/lib/options";
 import { SubmitButton } from "@/components/submit-button";
 import { FileButton } from "@/components/admin/file-button";
 import { ChannelGroup } from "@/components/admin/contact-channels";
@@ -76,18 +77,6 @@ function AssigneeSelect({
         </span>
       ) : null}
     </>
-  );
-}
-
-function StatusSelect({ selected }: { selected?: string | null }) {
-  return (
-    <select name="status" defaultValue={selected ?? "open"} className={inputClass}>
-      {taskStatuses.map((status) => (
-        <option key={status} value={status}>
-          {t.taskStatus[status]}
-        </option>
-      ))}
-    </select>
   );
 }
 
@@ -654,6 +643,7 @@ export function TaskForm({
     title: string;
     details: string;
     status: string;
+    percentComplete: number | null;
     ownerName: string;
     assigneeContactId: string | null;
     dueOn: string | null;
@@ -679,9 +669,7 @@ export function TaskForm({
       <Field label={t.admin.details}>
         <textarea name="details" defaultValue={row?.details ?? ""} className={inputClass} />
       </Field>
-      <Field label={t.admin.status}>
-        <StatusSelect selected={row?.status} />
-      </Field>
+      <TaskStatusFields status={row?.status} percentComplete={row?.percentComplete} />
       <Field label={t.admin.assignee}>
         <AssigneeSelect
           contacts={contacts}
@@ -736,9 +724,7 @@ export function MeetingTaskForm({
       <Field label={t.admin.details}>
         <textarea name="details" className={inputClass} />
       </Field>
-      <Field label={t.admin.status}>
-        <StatusSelect />
-      </Field>
+      <TaskStatusFields />
       <Field label={t.admin.assignee}>
         <AssigneeSelect contacts={contacts} />
       </Field>

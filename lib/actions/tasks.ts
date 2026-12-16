@@ -11,6 +11,14 @@ import { go, rethrow } from "@/lib/go";
 import { isDocumentAction, isTaskPriority, isTaskStatus, optionalId } from "@/lib/options";
 import { requireUser } from "@/lib/session";
 
+function taskPercent(status: string, raw: string) {
+  if (status !== "in_progress" || !raw) return null;
+  if (!/^\d{1,3}$/.test(raw)) return "invalid" as const;
+  const value = Number(raw);
+  if (value > 100) return "invalid" as const;
+  return value;
+}
+
 function bail(path: string, error: unknown): never {
   rethrow(error);
   if (isDbUnavailable(error)) go(path, { error: "unavailable" });
@@ -33,6 +41,8 @@ export async function saveTask(formData: FormData) {
   const documentId = optionalId(textValue(formData, "documentId"));
   const documentAction = textValue(formData, "documentAction");
   if (!title || !isTaskStatus(status)) go(path, { error: "invalid" });
+  const percentComplete = taskPercent(status, textValue(formData, "percentComplete"));
+  if (percentComplete === "invalid") go(path, { error: "invalid" });
   if (priority && !isTaskPriority(priority)) go(path, { error: "invalid" });
   if (documentAction && !isDocumentAction(documentAction)) go(path, { error: "invalid" });
   if (documentId && !documentAction) go(path, { error: "invalid" });
@@ -53,6 +63,7 @@ export async function saveTask(formData: FormData) {
       title,
       details: textValue(formData, "details"),
       status,
+      percentComplete,
       ownerName,
       assigneeContactId,
       dueOn: isoDay(textValue(formData, "dueOn")),
@@ -127,7 +138,10 @@ export async function setTaskStatus(formData: FormData) {
   if (!id || !isTaskStatus(status)) redirect(withFlag(back, "error", "invalid"));
   try {
     const db = getDb();
-    await db.update(tasks).set({ status, updatedAt: new Date() }).where(eq(tasks.id, id));
+    await db
+      .update(tasks)
+      .set(status === "in_progress" ? { status, updatedAt: new Date() } : { status, percentComplete: null, updatedAt: new Date() })
+      .where(eq(tasks.id, id));
     await recordAudit({
       actorEmail: user.email,
       action: "task.status",
