@@ -8,17 +8,9 @@ import { t } from "@/lib/i18n";
 
 const links = [
   ["/admin", t.nav.index],
-  ["/admin/decisions", t.nav.decisions],
-  ["/admin/assumptions", t.nav.assumptions],
-  ["/admin/risks", t.nav.risks],
   ["/admin/meetings", t.nav.meetings],
-  ["/admin/files", t.nav.files],
-  ["/admin/appointments", t.nav.appointments],
   ["/admin/contacts", t.nav.contacts],
   ["/admin/tasks", t.nav.tasks],
-  ["/admin/agents", t.nav.agents],
-  ["/admin/audit", t.nav.audit],
-  ["/admin/board", t.nav.board],
 ] as const;
 
 export function AdminNav({ email }: { email: string }) {
